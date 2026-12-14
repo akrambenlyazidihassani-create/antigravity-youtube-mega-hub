@@ -1,0 +1,274 @@
+{
+  "slug": "submarine-door",
+  "title": "Why Submarine Doors Open Inward",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "duration": 15.0,
+  "vo": "audio/mix.wav",
+  "cast": {
+    "kai": {
+      "body": "bean",
+      "bodyH": 0.98,
+      "color": "#2fb5a6",
+      "hair": "tuft-orange",
+      "nametag": "KAI"
+    },
+    "mara": {
+      "body": "capsule-tall",
+      "bodyH": 1.15,
+      "color": "#d9342b",
+      "hair": "naval-cap",
+      "nametag": "MARA"
+    }
+  },
+  "words": [
+    {"w": "If", "t0": 0.05, "t1": 0.22},
+    {"w": "you", "t0": 0.22, "t1": 0.40},
+    {"w": "try", "t0": 0.40, "t1": 0.62},
+    {"w": "to", "t0": 0.62, "t1": 0.76},
+    {"w": "open", "t0": 0.76, "t1": 1.05},
+    {"w": "a", "t0": 1.05, "t1": 1.16},
+    {"w": "submarine", "t0": 1.16, "t1": 1.62},
+    {"w": "hatch,", "t0": 1.62, "t1": 1.92},
+    {"w": "it", "t0": 1.92, "t1": 2.04},
+    {"w": "won't", "t0": 2.04, "t1": 2.26},
+    {"w": "budge.", "t0": 2.26, "t1": 2.60, "emphasis": true},
+
+    {"w": "The", "t0": 2.65, "t1": 2.82},
+    {"w": "rookie", "t0": 2.82, "t1": 3.16},
+    {"w": "says,", "t0": 3.16, "t1": 3.45},
+    {"w": "\"Pull", "t0": 3.45, "t1": 3.82},
+    {"w": "harder.\"", "t0": 3.82, "t1": 4.35},
+
+    {"w": "Suddenly,", "t0": 4.42, "t1": 4.92},
+    {"w": "the", "t0": 4.92, "t1": 5.08},
+    {"w": "pressure", "t0": 5.08, "t1": 5.52},
+    {"w": "gauge", "t0": 5.52, "t1": 5.86},
+    {"w": "spikes", "t0": 5.86, "t1": 6.18},
+    {"w": "RED!", "t0": 6.18, "t1": 6.55, "emphasis": true},
+
+    {"w": "You", "t0": 6.62, "t1": 6.84},
+    {"w": "see,", "t0": 6.84, "t1": 7.12},
+    {"w": "every", "t0": 7.12, "t1": 7.45},
+    {"w": "hatch", "t0": 7.45, "t1": 7.80},
+    {"w": "opens", "t0": 7.80, "t1": 8.18},
+    {"w": "inward.", "t0": 8.18, "t1": 8.75},
+
+    {"w": "Outside,", "t0": 8.85, "t1": 9.32},
+    {"w": "thirty", "t0": 9.32, "t1": 9.68},
+    {"w": "tons", "t0": 9.68, "t1": 10.00},
+    {"w": "of", "t0": 10.00, "t1": 10.16},
+    {"w": "ocean", "t0": 10.16, "t1": 10.55},
+    {"w": "crush", "t0": 10.55, "t1": 10.88},
+    {"w": "the", "t0": 10.88, "t1": 11.02},
+    {"w": "seal.", "t0": 11.02, "t1": 11.35},
+
+    {"w": "Deeper", "t0": 11.45, "t1": 11.88},
+    {"w": "down,", "t0": 11.88, "t1": 12.22},
+    {"w": "stronger", "t0": 12.22, "t1": 12.68},
+    {"w": "lock.", "t0": 12.68, "t1": 13.25},
+
+    {"w": "The", "t0": 13.38, "t1": 13.55},
+    {"w": "ocean", "t0": 13.55, "t1": 13.92},
+    {"w": "holds", "t0": 13.92, "t1": 14.22},
+    {"w": "it", "t0": 14.22, "t1": 14.38},
+    {"w": "shut.", "t0": 14.38, "t1": 14.95, "emphasis": true}
+  ],
+  "shots": [
+    {
+      "id": "s01_hook",
+      "t0": 0.0,
+      "t1": 2.6,
+      "set": "bulkhead-corridor",
+      "setOpts": {"wheelSpin": false, "lampColor": "red"},
+      "lighting": "fluorescent-institutional",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pushIn",
+        "from": [-0.05, 1.48, 3.35],
+        "to": [0.05, 1.42, 2.75],
+        "lookAt": [0.10, 1.38, -0.5],
+        "lens": 36
+      },
+      "actors": [
+        {
+          "id": "kai",
+          "pos": [-0.48, 0.0, -0.35],
+          "poses": [
+            {"at": 0.0, "pose": "hand-on-hip"},
+            {"at": 1.1, "pose": "point"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "smug", "brows": "raised", "mouth": "smirk", "extras": []},
+            {"at": 1.1, "eyes": "happy", "brows": "raised", "mouth": "grin-teeth", "extras": []},
+            {"at": 2.0, "eyes": "wide", "brows": "worried", "mouth": "o", "extras": ["sweat-drop"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02_skeptic",
+      "t0": 2.6,
+      "t1": 4.4,
+      "set": "bulkhead-corridor",
+      "setOpts": {"wheelSpin": true, "lampColor": "red"},
+      "lighting": "fluorescent-institutional",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "arcRight",
+        "from": [-0.45, 1.42, 3.85],
+        "to": [-0.10, 1.44, 3.55],
+        "lookAt": [-0.30, 1.28, -0.3],
+        "lens": 34
+      },
+      "actors": [
+        {
+          "id": "mara",
+          "pos": [-0.90, 0.0, -0.15],
+          "poses": [{"at": 0.0, "pose": "arms-crossed"}],
+          "faces": [
+            {"at": 0.0, "eyes": "smug", "brows": "one-up", "mouth": "line", "extras": []},
+            {"at": 1.0, "eyes": "side", "brows": "angry", "mouth": "smirk", "extras": []}
+          ]
+        },
+        {
+          "id": "kai",
+          "pos": [0.12, 0.0, -0.58],
+          "poses": [
+            {"at": 0.0, "pose": "pull"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "squint", "brows": "angry", "mouth": "grimace", "extras": ["sweat-drop", "stress-lines"]},
+            {"at": 0.9, "eyes": "squint", "brows": "angry", "mouth": "open-shout", "extras": ["sweat-drop", "stress-lines"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03_alarm",
+      "t0": 4.4,
+      "t1": 6.6,
+      "set": "control-room",
+      "setOpts": {},
+      "lighting": "control-room-blue",
+      "transitionIn": "flashCut",
+      "flashColor": "#ff3b30",
+      "camera": {
+        "move": "snapZoom",
+        "from": [-0.15, 1.38, 3.65],
+        "to": [-0.10, 1.42, 3.05],
+        "lookAt": [-0.08, 1.48, -0.8],
+        "lens": 34,
+        "shake": 0.02
+      },
+      "actors": [
+        {
+          "id": "mara",
+          "pos": [-0.45, 0.25, -0.10],
+          "poses": [
+            {"at": 0.0, "pose": "stand"},
+            {"at": 0.25, "pose": "shock"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "wide", "brows": "raised", "mouth": "o", "extras": ["stress-lines"]},
+            {"at": 1.0, "eyes": "wide", "brows": "worried", "mouth": "open-shout", "extras": ["sweat-drop", "stress-lines"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04_cross_section",
+      "t0": 6.6,
+      "t1": 8.8,
+      "set": "hull-cross-section",
+      "setOpts": {},
+      "lighting": "day-interior-window",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "revealPullback",
+        "from": [0.10, 1.75, 4.15],
+        "to": [0.0, 1.80, 5.20],
+        "lookAt": [0.05, 1.75, -0.2],
+        "lens": 34
+      },
+      "actors": [
+        {
+          "id": "kai",
+          "pos": [-1.25, 0.32, -0.1],
+          "poses": [{"at": 0.0, "pose": "point"}],
+          "faces": [
+            {"at": 0.0, "eyes": "dot", "brows": "raised", "mouth": "o", "extras": []},
+            {"at": 1.1, "eyes": "wide", "brows": "raised", "mouth": "talk-a", "extras": []}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05_macro_seal",
+      "t0": 8.8,
+      "t1": 11.4,
+      "set": "hatch-macro",
+      "setOpts": {},
+      "lighting": "night-cell-moon",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pushIn",
+        "from": [0.25, 1.55, 3.85],
+        "to": [0.05, 1.50, 2.95],
+        "lookAt": [0.05, 1.50, 0.1],
+        "lens": 52,
+        "shake": 0.012
+      },
+      "actors": []
+    },
+    {
+      "id": "s06_payoff",
+      "t0": 11.4,
+      "t1": 13.3,
+      "set": "bulkhead-corridor",
+      "setOpts": {"wheelSpin": false, "lampColor": "green"},
+      "lighting": "fluorescent-institutional",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "craneUp",
+        "from": [-0.15, 1.15, 3.05],
+        "to": [0.10, 1.62, 2.75],
+        "lookAt": [0.05, 1.38, -0.4],
+        "lens": 38
+      },
+      "actors": [
+        {
+          "id": "kai",
+          "pos": [-0.52, 0.0, -0.30],
+          "landAt": 0.35,
+          "poses": [
+            {"at": 0.0, "pose": "jump-back"},
+            {"at": 0.45, "pose": "hand-on-hip"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "wide", "brows": "raised", "mouth": "o", "extras": ["sweat-drop"]},
+            {"at": 0.65, "eyes": "happy", "brows": "raised", "mouth": "grin-teeth", "extras": ["blush"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s07_button_wide",
+      "t0": 13.3,
+      "t1": 15.0,
+      "set": "ocean-exterior",
+      "setOpts": {},
+      "lighting": "ocean-exterior",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pullOut",
+        "from": [0.45, 1.65, 5.2],
+        "to": [-0.35, 1.85, 7.2],
+        "lookAt": [0.0, 1.45, 0.0],
+        "lens": 30
+      },
+      "actors": []
+    }
+  ]
+}

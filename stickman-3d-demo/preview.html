@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stickman 3D Engine — Preview & Export</title>
+  <style>
+    @font-face {
+      font-family: 'Poppins';
+      src: url('./fonts/Poppins-ExtraBold.ttf') format('truetype');
+      font-weight: 800;
+      font-style: normal;
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0d1015;
+      color: #fff;
+      font-family: 'Poppins', system-ui, sans-serif;
+      overflow: hidden;
+    }
+    body.preview-mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px;
+    }
+    #stage {
+      position: relative;
+      width: 1080px;
+      height: 1920px;
+      background: #000;
+    }
+    body.preview-mode #stage {
+      height: calc(100vh - 88px);
+      width: calc((100vh - 88px) * 9 / 16);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+    }
+    #stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: min(640px, 95vw);
+      background: #181e28;
+      padding: 10px 16px;
+      border-radius: 10px;
+    }
+    body.export-mode #controls { display: none; }
+    button {
+      background: #2fb5a6;
+      color: #0d1015;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    input[type="range"] { flex: 1; }
+    #readout { font-family: monospace; font-size: 13px; min-width: 130px; text-align: right; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c3d" width="1080" height="1920"></canvas>
+    <canvas id="coverlay" width="1080" height="1920"></canvas>
+  </div>
+  <div id="controls">
+    <button id="playBtn">Play</button>
+    <input id="scrubber" type="range" min="0" max="449" value="0" />
+    <span id="readout">f0 / 450</span>
+  </div>
+  <script type="module">
+    import { createFilmEngine } from './engine/engine.js';
+
+    const params = new URLSearchParams(location.search);
+    const isExport = params.get('export') === '1';
+    const filmUrl = params.get('film') || './films/submarine-door/film.json';
+    document.body.classList.add(isExport ? 'export-mode' : 'preview-mode');
+
+    await document.fonts.ready;
+
+    const c3d = document.getElementById('c3d');
+    const coverlay = document.getElementById('coverlay');
+    const engine = await createFilmEngine(filmUrl, {
+      canvas3d: c3d,
+      canvasOverlay: coverlay,
+      width: 1080,
+      height: 1920,
+      showDebug: !isExport,
+    });
+
+    // Composite canvas for fast single-call export capture
+    const comp = document.createElement('canvas');
+    comp.width = 1080;
+    comp.height = 1920;
+    const compCtx = comp.getContext('2d');
+
+    window.__filmMeta = {
+      fps: engine.fps,
+      totalFrames: engine.totalFrames,
+      duration: engine.duration,
+      slug: engine.film.slug,
+    };
+
+    window.renderFrame = (fi) => {
+      engine.renderFrame(fi);
+    };
+
+    window.renderFrameBase64 = (fi) => {
+      engine.renderFrame(fi);
+      compCtx.clearRect(0, 0, 1080, 1920);
+      compCtx.drawImage(c3d, 0, 0);
+      compCtx.drawImage(coverlay, 0, 0);
+      return comp.toDataURL('image/png').slice('data:image/png;base64,'.length);
+    };
+
+    window.renderFrameJpegBase64 = (fi) => {
+      engine.renderFrame(fi);
+      compCtx.clearRect(0, 0, 1080, 1920);
+      compCtx.drawImage(c3d, 0, 0);
+      compCtx.drawImage(coverlay, 0, 0);
+      return comp.toDataURL('image/jpeg', 0.95).slice('data:image/jpeg;base64,'.length);
+    };
+
+    engine.renderFrame(0);
+    window.__engineReady = true;
+
+    if (!isExport) {
+      const scrubber = document.getElementById('scrubber');
+      const readout = document.getElementById('readout');
+      const playBtn = document.getElementById('playBtn');
+      scrubber.max = String(engine.totalFrames - 1);
+      let playing = false;
+      let cur = 0;
+      let lastTs = 0;
+
+      const audio = new Audio(engine.film.vo);
+
+      function updateUI(fi) {
+        engine.renderFrame(fi);
+        scrubber.value = String(fi);
+        readout.textContent = `f${fi} / ${engine.totalFrames} (${(fi / engine.fps).toFixed(2)}s)`;
+      }
+
+      scrubber.addEventListener('input', () => {
+        playing = false;
+        playBtn.textContent = 'Play';
+        audio.pause();
+        cur = Number(scrubber.value);
+        updateUI(cur);
+      });
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? 'Pause' : 'Play';
+        if (playing) {
+          audio.currentTime = cur / engine.fps;
+          audio.play().catch(() => {});
+          lastTs = performance.now();
+          requestAnimationFrame(tick);
+        } else {
+          audio.pause();
+        }
+      });
+
+      function tick(ts) {
+        if (!playing) return;
+        const dt = (ts - lastTs) / 1000;
+        if (dt >= 1 / engine.fps) {
+          lastTs = ts;
+          cur = (cur + 1) % engine.totalFrames;
+          updateUI(cur);
+        }
+        requestAnimationFrame(tick);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formation Excel pour Débutants — Cours Interactif</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="viewport-wrapper">
+    <div class="stage-container" id="stageContainer">
+      <!-- Top Training Header -->
+      <header class="training-topbar">
+        <div class="brand-badge">
+          <div class="excel-logo-box">X</div>
+          <span>Formation Excel • Débutant</span>
+        </div>
+        <div class="chapter-pills" id="chapterPills"></div>
+        <div class="time-badge" id="topTimeBadge">00:00 / 03:43</div>
+      </header>
+
+      <!-- Main 1920x1020 Workspace -->
+      <main class="main-stage" id="mainStage">
+        <!-- INTRO SCREEN (Scene 1) -->
+        <section class="intro-screen" id="introScreen">
+          <div class="intro-grid-bg"></div>
+          <div class="intro-content">
+            <div class="intro-kicker">Formation Pratique • Niveau Débutant</div>
+            <h1 class="intro-title">Maîtriser <span>Excel</span> dès le départ</h1>
+            <p class="intro-subtitle">De la découverte de l'interface aux formules et graphiques en moins de 4 minutes</p>
+            <div class="intro-roadmap">
+              <div class="roadmap-card" id="rc0">
+                <div class="rc-num">1</div>
+                <div class="rc-title">L'interface</div>
+                <div class="rc-desc">Ruban, colonnes, lignes & cellules</div>
+              </div>
+              <div class="roadmap-card" id="rc1">
+                <div class="rc-num">2</div>
+                <div class="rc-title">Saisie & Format</div>
+                <div class="rc-desc">Tableau propre, bordures & €</div>
+              </div>
+              <div class="roadmap-card" id="rc2">
+                <div class="rc-num">3</div>
+                <div class="rc-title">Formules clés</div>
+                <div class="rc-desc">SOMME, MOYENNE & SI</div>
+              </div>
+              <div class="roadmap-card" id="rc3">
+                <div class="rc-num">4</div>
+                <div class="rc-title">Graphique</div>
+                <div class="rc-desc">Visualiser vos résultats en 1 clic</div>
+              </div>
+              <div class="roadmap-card" id="rc4">
+                <div class="rc-num">5</div>
+                <div class="rc-title">Sauvegarde</div>
+                <div class="rc-desc">Raccourci Ctrl + S & format .xlsx</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXCEL APPLICATION SIMULATION -->
+        <section class="excel-window" id="excelWindow">
+          <!-- Title Bar -->
+          <div class="xl-titlebar">
+            <div class="xl-qat">
+              <div class="xl-qat-btn" id="btnSaveQat" title="Enregistrer (Ctrl+S)">💾</div>
+              <div class="xl-qat-btn" title="Annuler">↩</div>
+              <div class="xl-qat-btn" title="Rétablir">↪</div>
+            </div>
+            <div class="xl-filename">
+              Budget_Ventes_2026.xlsx — Excel
+              <span class="saved-tag" id="savedTag" style="display:none;">Enregistré ✓</span>
+            </div>
+            <div class="xl-win-btns">
+              <span>—</span><span>▢</span><span>✕</span>
+            </div>
+          </div>
+
+          <!-- Ribbon Tabs -->
+          <div class="xl-ribbon-tabs" id="ribbonTabs">
+            <div class="xl-tab">Fichier</div>
+            <div class="xl-tab active" id="tabAccueil">Accueil</div>
+            <div class="xl-tab" id="tabInsertion">Insertion</div>
+            <div class="xl-tab">Mise en page</div>
+            <div class="xl-tab" id="tabFormules">Formules</div>
+            <div class="xl-tab">Données</div>
+            <div class="xl-tab">Révision</div>
+            <div class="xl-tab">Affichage</div>
+          </div>
+
+          <!-- Ribbon Body: ACCUEIL -->
+          <div class="xl-ribbon-body" id="ribbonAccueil">
+            <div class="ribbon-group">
+              <div class="ribbon-controls">
+                <div class="r-btn tall"><span class="r-ico">📋</span><span>Coller</span></div>
+              </div>
+              <div class="ribbon-label">Presse-papiers</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-controls" style="margin-bottom:4px;">
+                <div class="r-select" style="width:120px;">Calibri ▾</div>
+                <div class="r-select" style="width:54px;">11 ▾</div>
+              </div>
+              <div class="ribbon-controls">
+                <div class="r-btn" id="btnBold"><strong>G</strong></div>
+                <div class="r-btn"><em>I</em></div>
+                <div class="r-btn"><u>S</u></div>
+                <div class="r-btn" id="btnBorders" title="Bordures">⊞</div>
+                <div class="r-btn" id="btnFill" style="flex-direction:column;gap:0;padding:2px 8px;">
+                  <span style="font-size:13px;line-height:1;">🪣</span>
+                  <span class="color-swatch" style="background:#107C41;"></span>
+                </div>
+                <div class="r-btn" id="btnFontColor" style="flex-direction:column;gap:0;padding:2px 8px;">
+                  <span style="font-size:14px;line-height:1;">A</span>
+                  <span class="color-swatch" style="background:#FFFFFF;border:1px solid #999;"></span>
+                </div>
+              </div>
+              <div class="ribbon-label">Police</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-controls">
+                <div class="r-btn">≡</div>
+                <div class="r-btn">≣</div>
+                <div class="r-btn">☰</div>
+              </div>
+              <div class="ribbon-label">Alignement</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-controls" style="margin-bottom:4px;">
+                <div class="r-select" id="numFormatBox" style="width:128px;">Standard ▾</div>
+              </div>
+              <div class="ribbon-controls">
+                <div class="r-btn" id="btnCurrency">€</div>
+                <div class="r-btn">%</div>
+                <div class="r-btn">000</div>
+              </div>
+              <div class="ribbon-label">Nombre</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-controls">
+                <div class="r-btn tall" id="btnAutoFit"><span class="r-ico">↔</span><span>Ajuster</span></div>
+                <div class="r-btn tall" id="btnAutoSum"><span class="r-ico" style="color:#107C41;font-weight:900;">Σ</span><span>Somme auto</span></div>
+              </div>
+              <div class="ribbon-label">Cellules & Édition</div>
+            </div>
+          </div>
+
+          <!-- Ribbon Body: INSERTION -->
+          <div class="xl-ribbon-body" id="ribbonInsertion" style="display:none;">
+            <div class="ribbon-group">
+              <div class="ribbon-controls">
+                <div class="r-btn tall"><span class="r-ico">▦</span><span>Tableau</span></div>
+              </div>
+              <div class="ribbon-label">Tableaux</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-controls">
+                <div class="r-btn tall"><span class="r-ico">🖼️</span><span>Images</span></div>
+                <div class="r-btn tall"><span class="r-ico">⬟</span><span>Formes</span></div>
+              </div>
+              <div class="ribbon-label">Illustrations</div>
+            </div>
+            <div class="ribbon-group">
+              <div class="ribbon-controls">
+                <div class="r-btn tall" id="btnInsertChart"><span class="r-ico">📊</span><span>Histogramme</span></div>
+                <div class="r-btn tall"><span class="r-ico">📈</span><span>Courbes</span></div>
+                <div class="r-btn tall"><span class="r-ico">🥧</span><span>Secteurs</span></div>
+              </div>
+              <div class="ribbon-label">Graphiques</div>
+            </div>
+          </div>
+
+          <!-- Formula Bar -->
+          <div class="xl-formula-row" id="formulaRow">
+            <div class="xl-namebox" id="nameBox">A1</div>
+            <div class="xl-fx-icon">fx</div>
+            <div class="xl-formulabar" id="formulaBar"></div>
+          </div>
+
+          <!-- Grid Area -->
+          <div class="xl-grid-area" id="gridArea">
+            <table class="xl-table" id="excelTable">
+              <colgroup id="colGroup"></colgroup>
+              <thead id="tableHead"></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+
+            <!-- Dynamic Selection & Reference Overlays -->
+            <div class="ref-box blue" id="refBox1"></div>
+            <div class="ref-box red" id="refBox2"></div>
+            <div class="selection-box" id="selectionBox">
+              <div class="fill-handle" id="fillHandle"></div>
+            </div>
+            <div class="fill-drag-box" id="fillDragBox"></div>
+
+            <!-- Embedded Bar Chart (Scene 7 & 8) -->
+            <div class="xl-chart-card" id="chartCard">
+              <div class="xl-chart-header">
+                <div class="xl-chart-title">Chiffre d'affaires par produit (€)</div>
+                <div class="xl-chart-tag">Histogramme groupé</div>
+              </div>
+              <svg id="chartSvg" viewBox="0 0 620 365" width="620" height="365"></svg>
+            </div>
+          </div>
+
+          <!-- Sheet Tabs & Status Bar -->
+          <div class="xl-sheetbar">
+            <div class="xl-sheets">
+              <div class="xl-sheet-tab">Ventes 2026</div>
+              <div class="xl-sheet-add">+</div>
+            </div>
+            <div>Prêt &nbsp;&nbsp;|&nbsp;&nbsp; Somme : <strong id="statusSum">0 €</strong> &nbsp;&nbsp;|&nbsp;&nbsp; Zoom 100%</div>
+          </div>
+        </section>
+
+        <!-- CALLOUT & SPOTLIGHT LAYER -->
+        <div class="callout-layer" id="calloutLayer">
+          <div class="highlight-ring" id="highlightRing"></div>
+          <div class="callout-badge" id="calloutBadge"></div>
+        </div>
+
+        <!-- KEYBOARD SHORTCUT TOAST -->
+        <div class="shortcut-toast" id="shortcutToast">
+          <span class="kbd-key" id="shortcutKey">Entrée ↵</span>
+          <span class="shortcut-desc" id="shortcutDesc">Valider et descendre</span>
+        </div>
+
+        <!-- SAVE CONFIRMATION TOAST -->
+        <div class="save-toast" id="saveToast">
+          <div class="save-icon-circle">✓</div>
+          <div>
+            <h3>Classeur enregistré !</h3>
+            <p><strong>Budget_Ventes_2026.xlsx</strong> sauvegardé avec succès.</p>
+          </div>
+        </div>
+
+        <!-- OUTRO RECAP SCREEN (End of Scene 8) -->
+        <section class="outro-screen" id="outroScreen">
+          <div class="intro-grid-bg"></div>
+          <div class="outro-card">
+            <h2>Félicitations ! <span>Bases maîtrisées</span></h2>
+            <p class="outro-sub">Vous êtes maintenant prêt(e) à créer vos propres tableaux sur Excel.</p>
+            <div class="outro-checklist">
+              <div class="check-item"><div class="check-dot">✓</div><span>Interface : Ruban, Zone Nom, Barre de formule & Cellules</span></div>
+              <div class="check-item"><div class="check-dot">✓</div><span>Saisie rapide (Entrée / Tab) & Mise en forme professionnelle</span></div>
+              <div class="check-item"><div class="check-dot">✓</div><span>Calculs & Poignée de recopie (=B2*C2, =SOMME)</span></div>
+              <div class="check-item"><div class="check-dot">✓</div><span>Analyse automatique (=MOYENNE & =SI)</span></div>
+              <div class="check-item"><div class="check-dot">✓</div><span>Graphique dynamique relié aux données</span></div>
+              <div class="check-item"><div class="check-dot">✓</div><span>Sauvegarde sécurisée (Ctrl + S en .xlsx)</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIMULATED CURSOR & CLICK RIPPLE -->
+        <div class="click-ripple" id="clickRipple"></div>
+        <svg class="sim-cursor" id="simCursor" viewBox="0 0 28 28">
+          <path d="M4 2 L4 23 L10 17.5 L14.5 25 L17.8 23.2 L13.2 15.8 L21.5 15.8 Z"
+                fill="#0F172A" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+
+        <!-- SUBTITLE BAR -->
+        <div class="subtitle-wrap" id="subtitleWrap">
+          <div class="subtitle-pill" id="subtitlePill">Bienvenue dans cette formation Excel pour débutants.</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE PLAYER CONTROLS (hidden during headless MP4 recording) -->
+  <div class="player-bar" id="playerBar">
+    <button class="p-btn primary" id="btnPlayPause">▶ Lecture</button>
+    <button class="p-btn" id="btnPrev" title="Chapitre précédent">⏮</button>
+    <button class="p-btn" id="btnNext" title="Chapitre suivant">⏭</button>
+    <input type="range" class="p-scrubber" id="scrubber" min="0" max="1000" value="0" />
+    <span class="p-time" id="playerTime">00:00 / 03:43</span>
+    <select class="p-select" id="speedSelect" title="Vitesse de lecture">
+      <option value="0.75">0.75x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.25">1.25x</option>
+    </select>
+    <button class="p-btn" id="btnSubToggle" title="Afficher/Masquer les sous-titres">CC</button>
+    <button class="p-btn" id="btnMute" title="Couper/Activer le son">🔊</button>
+  </div>
+
+  <script src="manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

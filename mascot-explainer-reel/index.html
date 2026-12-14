@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mascot Explainer Reel — The 4-Slot Focus Desk</title>
+  <style>
+    @font-face {
+      font-family: 'Poppins';
+      src: url('./fonts/Poppins-Bold.ttf') format('truetype');
+      font-weight: 700;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'JetBrainsMono';
+      src: url('./fonts/JetBrainsMono.ttf') format('truetype');
+      font-weight: 600;
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #000000;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    canvas { display: block; width: 1080px; height: 1920px; background: #000000; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <script>
+    const W = 1080, H = 1920, FPS = 30, DURATION = 22.0;
+    const TOTAL_FRAMES = Math.round(DURATION * FPS);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+    const easeOutBack = (t) => {
+      const x = clamp(t, 0, 1), c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    const SANS = '"Poppins", "Segoe UI", Arial, sans-serif';
+    const MONO = '"JetBrainsMono", monospace';
+
+    // === 1. WORD-BY-WORD CAPTION PAGES (with 1 Figma blue selection box per page!) ===
+    const PAGES = [
+      { t0: 0.05, t1: 1.65, keyword: 'four', words: [
+        { w: 'Your', t: 0.05 }, { w: 'brain', t: 0.22 }, { w: 'holds', t: 0.48 }, { w: 'only', t: 0.72 }, { w: 'four', t: 0.98 }, { w: 'things', t: 1.25 }
+      ]},
+      { t0: 1.65, t1: 3.15, keyword: 'ten.', words: [
+        { w: 'yet', t: 1.68 }, { w: 'you', t: 1.88 }, { w: 'try', t: 2.08 }, { w: 'to', t: 2.28 }, { w: 'chase', t: 2.45 }, { w: 'ten.', t: 2.75 }
+      ]},
+      { t0: 3.15, t1: 4.55, keyword: 'exhausted?', words: [
+        { w: 'So', t: 3.18 }, { w: 'why', t: 3.38 }, { w: 'do', t: 3.58 }, { w: 'you', t: 3.72 }, { w: 'feel', t: 3.88 }, { w: 'exhausted?', t: 4.12 }
+      ]},
+      { t0: 4.55, t1: 6.00, keyword: 'Green', words: [
+        { w: 'One', t: 4.60 }, { w: 'goal?', t: 4.82 }, { w: 'Green', t: 5.15 }, { w: 'light.', t: 5.42 }, { w: 'Smooth.', t: 5.68 }
+      ]},
+      { t0: 6.00, t1: 7.45, keyword: 'freeze.', words: [
+        { w: 'Five', t: 6.04 }, { w: 'goals', t: 6.28 }, { w: 'plus', t: 6.55 }, { w: 'phone?', t: 6.78 }, { w: 'System', t: 7.05 }, { w: 'freeze.', t: 7.22 }
+      ]},
+      { t0: 7.45, t1: 9.45, keyword: 'switch', words: [
+        { w: 'Every', t: 7.50 }, { w: 'time', t: 7.78 }, { w: 'you', t: 8.02 }, { w: 'switch', t: 8.22 }, { w: 'tasks,', t: 8.65 }
+      ]},
+      { t0: 9.45, t1: 11.40, keyword: '23-minute', words: [
+        { w: 'you', t: 9.50 }, { w: 'pay', t: 9.72 }, { w: 'a', t: 9.95 }, { w: '23-minute', t: 10.10 }, { w: 'tax.', t: 10.78 }
+      ]},
+      { t0: 11.40, t1: 13.35, keyword: 'ONE', words: [
+        { w: 'Clear', t: 11.45 }, { w: 'the', t: 11.75 }, { w: 'noise.', t: 11.95 }, { w: 'Pick', t: 12.35 }, { w: 'ONE', t: 12.62 }, { w: 'mission.', t: 12.90 }
+      ]},
+      { t0: 13.35, t1: 15.35, keyword: 'explode.', words: [
+        { w: 'Watch', t: 13.42 }, { w: 'your', t: 13.72 }, { w: 'output', t: 13.98 }, { w: 'explode.', t: 14.42 }
+      ]},
+      { t0: 15.35, t1: 16.90, keyword: 'discipline.', words: [
+        { w: 'You', t: 15.40 }, { w: "don't", t: 15.62 }, { w: 'lack', t: 15.90 }, { w: 'discipline.', t: 16.18 }
+      ]},
+      { t0: 16.90, t1: 18.40, keyword: 'tabs', words: [
+        { w: 'Just', t: 16.95 }, { w: 'too', t: 17.20 }, { w: 'many', t: 17.45 }, { w: 'tabs', t: 17.75 }, { w: 'open.', t: 18.02 }
+      ]},
+      { t0: 18.40, t1: 22.00, keyword: 'comments.', words: [
+        { w: 'One', t: 18.45 }, { w: 'mission', t: 18.72 }, { w: 'or', t: 19.05 }, { w: 'five', t: 19.25 }, { w: 'tabs?', t: 19.55 }, { w: 'Tell', t: 19.95 }, { w: 'me', t: 20.20 }, { w: 'in', t: 20.42 }, { w: 'comments.', t: 20.62 }
+      ]},
+    ];
+
+    // === 2. MASCOT POSE SCHEDULE (changes every ~1.1s with 3-frame crossfade dissolve!) ===
+    const POSES = [
+      { t: 0.00, pose: 'open_palms', xOff: 0 },
+      { t: 1.65, pose: 'point_up', xOff: 35 },
+      { t: 3.15, pose: 'thinking_chin', xOff: -30 },
+      { t: 4.55, pose: 'thumbs_up', xOff: -20 },
+      { t: 6.00, pose: 'shock_cheeks', xOff: 25 },
+      { t: 7.45, pose: 'point_up', xOff: 35 },
+      { t: 9.45, pose: 'facepalm', xOff: -25 },
+      { t: 11.40, pose: 'open_palms', xOff: 0 },
+      { t: 13.35, pose: 'flex', xOff: 20 },
+      { t: 15.35, pose: 'thumbs_up', xOff: -20 },
+      { t: 16.90, pose: 'point_up', xOff: 25 },
+      { t: 18.40, pose: 'wave', xOff: 0 },
+      { t: 20.20, pose: 'finger_gun', xOff: 15 },
+    ];
+
+    // === 3. ORIGINAL MASCOT "NOVA" (2D soft-shaded Memoji-style bust, teal hoodie, gold round glasses, curly dark hair) ===
+    function drawNovaPose(ctx, pose, x, y, t, speaking, blink) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Gentle alive bob
+      const bob = Math.sin(t * 3.2) * 4;
+      ctx.translate(0, bob);
+
+      // Teal Hoodie Torso (cropped cleanly at bottom of 1920 frame)
+      const hoodieGrad = ctx.createLinearGradient(0, 140, 0, 420);
+      hoodieGrad.addColorStop(0, '#14b8a6');
+      hoodieGrad.addColorStop(1, '#0d7a70');
+      ctx.fillStyle = hoodieGrad;
+      ctx.beginPath();
+      ctx.moveTo(-175, 420);
+      ctx.quadraticCurveTo(-170, 210, -90, 175);
+      ctx.lineTo(90, 175);
+      ctx.quadraticCurveTo(170, 210, 175, 420);
+      ctx.closePath();
+      ctx.fill();
+
+      // Hoodie collar & drawstrings
+      ctx.strokeStyle = '#0a5e56'; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 185, 68, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.strokeStyle = '#e6fffb'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-26, 232); ctx.lineTo(-28, 305);
+      ctx.moveTo(26, 232); ctx.lineTo(28, 305);
+      ctx.stroke();
+
+      // Subtle gold spark badge on chest
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.moveTo(64, 248); ctx.lineTo(52, 272); ctx.lineTo(64, 272); ctx.lineTo(56, 294);
+      ctx.lineTo(78, 266); ctx.lineTo(66, 266); ctx.closePath(); ctx.fill();
+
+      // Neck
+      ctx.fillStyle = '#d49a6a';
+      ctx.fillRect(-30, 128, 60, 62);
+      ctx.fillStyle = 'rgba(0,0,0,0.12)';
+      ctx.beginPath(); ctx.ellipse(0, 152, 32, 16, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Curly dark hair back puff (distinct silhouette from reference!)
+      ctx.fillStyle = '#1e1b24';
+      const puffs = [[-82, -72, 48], [-38, -102, 54], [18, -104, 54], [68, -82, 50], [92, -32, 40], [-94, -28, 40]];
+      for (const [px, py, pr] of puffs) {
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Ears
+      ctx.fillStyle = '#e2aa7a';
+      ctx.beginPath(); ctx.ellipse(-98, 12, 18, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(98, 12, 18, 26, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Head (warm soft gradient)
+      const headGrad = ctx.createRadialGradient(-25, -20, 20, 0, 10, 125);
+      headGrad.addColorStop(0, '#f0be92');
+      headGrad.addColorStop(1, '#d99e6e');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 98, 112, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Front curly hairline tufts
+      ctx.fillStyle = '#1e1b24';
+      for (const [px, py, pr] of [[-58, -80, 28], [-16, -92, 30], [28, -90, 28], [64, -76, 26]]) {
+        ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Eyebrows (expressive by pose!)
+      ctx.strokeStyle = '#1e1b24'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      const isShock = pose === 'shock_cheeks';
+      const isThink = pose === 'thinking_chin';
+      const isFacepalm = pose === 'facepalm';
+      const browY = isShock ? -42 : -30;
+      ctx.beginPath();
+      if (isThink) {
+        ctx.moveTo(-60, browY + 4); ctx.lineTo(-22, browY + 2);
+        ctx.moveTo(22, browY - 10); ctx.quadraticCurveTo(42, browY - 18, 60, browY - 4);
+      } else if (isShock) {
+        ctx.arc(-40, browY + 14, 22, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke(); ctx.beginPath();
+        ctx.arc(40, browY + 14, 22, Math.PI * 1.15, Math.PI * 1.85);
+      } else {
+        ctx.moveTo(-60, browY); ctx.quadraticCurveTo(-40, browY - 8, -22, browY);
+        ctx.moveTo(22, browY); ctx.quadraticCurveTo(40, browY - 8, 60, browY);
+      }
+      ctx.stroke();
+
+      // Eyes (blink or wide)
+      if (blink || isFacepalm) {
+        ctx.strokeStyle = '#1e1b24'; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(-40, 2, 15, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke(); ctx.beginPath();
+        ctx.arc(40, 2, 15, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else {
+        for (const ex of [-40, 40]) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.ellipse(ex, 0, isShock ? 21 : 17, isShock ? 22 : 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e1b24';
+          ctx.beginPath(); ctx.arc(ex, 1, isShock ? 8 : 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(ex - 3, -3, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Signature Accessory: Round Matte-Gold Glasses!
+      ctx.strokeStyle = '#eab308'; ctx.lineWidth = 6;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      for (const ex of [-40, 40]) {
+        ctx.beginPath(); ctx.arc(ex, 0, 31, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.stroke();
+
+      // Nose
+      ctx.strokeStyle = '#b97e52'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(0, 34, 8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+
+      // Lip-synced Mouth (4 visemes driven by speaking state + time)
+      const my = 66;
+      if (isShock) {
+        ctx.fillStyle = '#5c1d24';
+        ctx.beginPath(); ctx.ellipse(0, my + 6, 18, 22, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (speaking) {
+        const vis = Math.floor(t * 11) % 3;
+        ctx.fillStyle = '#6b2029';
+        ctx.beginPath();
+        ctx.ellipse(0, my + 4, vis === 0 ? 28 : (vis === 1 ? 22 : 16), vis === 0 ? 18 : (vis === 1 ? 11 : 7), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-16, my - 8, 32, 7);
+      } else {
+        ctx.strokeStyle = '#7a332e'; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(0, my - 10, 26, 0.18 * Math.PI, 0.82 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Expressive Hands / Acting Poses (with soft drop shadow!)
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#e8b384'; ctx.strokeStyle = '#b97e52'; ctx.lineWidth = 3;
+
+      const drawHandCircle = (hx, hy, r = 34) => {
+        ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      };
+
+      if (pose === 'point_up') {
+        // Right hand pointing up at the visual stage!
+        drawHandCircle(142, 160, 32);
+        ctx.beginPath(); ctx.roundRect(128, 72, 24, 78, 12); ctx.fill(); ctx.stroke();
+      } else if (pose === 'thumbs_up') {
+        drawHandCircle(-136, 185, 34);
+        ctx.beginPath(); ctx.roundRect(-142, 112, 24, 62, 12); ctx.fill(); ctx.stroke();
+        drawHandCircle(136, 185, 34);
+        ctx.beginPath(); ctx.roundRect(118, 112, 24, 62, 12); ctx.fill(); ctx.stroke();
+      } else if (pose === 'open_palms') {
+        for (const sx of [-135, 135]) {
+          drawHandCircle(sx, 205, 34);
+          for (let f = -1.5; f <= 1.5; f += 1) {
+            ctx.beginPath(); ctx.roundRect(sx + f * 15 - 7, 146, 14, 46, 7); ctx.fill(); ctx.stroke();
+          }
+        }
+      } else if (pose === 'shock_cheeks') {
+        drawHandCircle(-96, 48, 34);
+        drawHandCircle(96, 48, 34);
+      } else if (pose === 'thinking_chin') {
+        drawHandCircle(42, 122, 32);
+        ctx.beginPath(); ctx.roundRect(12, 102, 46, 18, 9); ctx.fill(); ctx.stroke();
+      } else if (pose === 'facepalm') {
+        drawHandCircle(8, 12, 44);
+        for (let f = -1.5; f <= 1.5; f += 1) {
+          ctx.beginPath(); ctx.roundRect(8 + f * 16 - 7, -54, 15, 52, 7); ctx.fill(); ctx.stroke();
+        }
+      } else if (pose === 'flex') {
+        for (const sx of [-175, 175]) {
+          ctx.fillStyle = '#14b8a6';
+          ctx.beginPath(); ctx.ellipse(sx * 0.88, 225, 44, 34, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e8b384';
+          drawHandCircle(sx, 140, 36);
+        }
+      } else if (pose === 'wave' || pose === 'finger_gun') {
+        const wAng = Math.sin(t * 14) * 0.16;
+        ctx.save();
+        ctx.translate(152, 155);
+        ctx.rotate(wAng);
+        drawHandCircle(0, 0, 34);
+        for (let f = -1.5; f <= 1.5; f += 1) {
+          ctx.beginPath(); ctx.roundRect(f * 15 - 7, -62, 14, 48, 7); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // === 4. MIDDLE VISUAL STAGE: THE 4-SLOT WHITE FOCUS DESK + METER + RATIO + CTA ===
+    function drawFocusDesk(ctx, t) {
+      const cx = W / 2, cy = 890;
+      const inCTA = t >= 18.4;
+      const inRatio = t >= 7.45 && t < 11.4;
+      const isOverload = t >= 6.0 && t < 7.45;
+      const isClearGold = t >= 11.4 && t < 18.4;
+
+      ctx.save();
+      if (inRatio || inCTA) ctx.globalAlpha = 0.22; // dim desk behind overlay cards!
+
+      // White lacquered 3D-perspective desk (exact analogy style of refs/22!)
+      const topW = 620, botW = 790, topY = cy - 230, botY = cy + 165;
+      // Legs
+      ctx.fillStyle = '#d4d8e0';
+      ctx.fillRect(cx - botW / 2 + 28, botY + 70, 26, 145);
+      ctx.fillRect(cx + botW / 2 - 54, botY + 70, 26, 145);
+
+      // Front apron bar with slot markers
+      ctx.fillStyle = '#e8ecf2';
+      ctx.fillRect(cx - botW / 2, botY, botW, 74);
+      ctx.fillStyle = '#181a20';
+      ctx.fillRect(cx - botW / 2 + 26, botY + 18, botW - 52, 34);
+
+      // Progress fill bar inside front apron
+      let fillRatio = 0.25;
+      let fillCol = '#22c55e';
+      if (t < 4.55) { fillRatio = 0.25 + clamp((t - 1.5) / 2.5, 0, 0.75); fillCol = '#3d77d1'; }
+      else if (t < 6.0) { fillRatio = 0.25; fillCol = '#22c55e'; }
+      else if (t < 7.45) { fillRatio = 1.0; fillCol = '#ef4444'; }
+      else if (t >= 11.4) { fillRatio = 1.0; fillCol = '#e9b23a'; }
+      ctx.fillStyle = fillCol;
+      ctx.fillRect(cx - botW / 2 + 30, botY + 22, (botW - 60) * fillRatio, 26);
+
+      // Desk surface trapezoid
+      ctx.fillStyle = '#f4f6fa';
+      ctx.beginPath();
+      ctx.moveTo(cx - topW / 2, topY);
+      ctx.lineTo(cx + topW / 2, topY);
+      ctx.lineTo(cx + botW / 2, botY);
+      ctx.lineTo(cx - botW / 2, botY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Dark 2x2 grid of 4 Focus Slots on the desk!
+      const slots = [
+        { r: 0, c: 0, label: 'DEEP WORK', col: '#22c55e', activeAt: 0.4 },
+        { r: 0, c: 1, label: 'FITNESS', col: '#3d77d1', activeAt: 1.8 },
+        { r: 1, c: 0, label: 'NOTIFICATIONS', col: '#eab308', activeAt: 6.05 },
+        { r: 1, c: 1, label: 'DOOMSCROLL', col: '#ef4444', activeAt: 6.45 },
+      ];
+
+      function drawTrapezoidTile(r, c, fill, border, labelText, glow = false) {
+        const y0 = lerp(topY + 18, botY - 18, r * 0.52);
+        const y1 = lerp(topY + 18, botY - 18, r * 0.52 + 0.45);
+        const w0 = lerp(topW - 36, botW - 36, r * 0.52);
+        const w1 = lerp(topW - 36, botW - 36, r * 0.52 + 0.45);
+        const x0L = cx - w0 / 2 + c * (w0 * 0.51);
+        const x0R = x0L + w0 * 0.48;
+        const x1L = cx - w1 / 2 + c * (w1 * 0.51);
+        const x1R = x1L + w1 * 0.48;
+
+        ctx.save();
+        if (glow) { ctx.shadowColor = border; ctx.shadowBlur = 28; }
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(x0L, y0); ctx.lineTo(x0R, y0); ctx.lineTo(x1R, y1); ctx.lineTo(x1L, y1);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.shadowColor = 'transparent';
+
+        if (labelText) {
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `700 28px ${SANS}`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, (x0L + x0R + x1L + x1R) / 4, (y0 + y1) / 2);
+        }
+        ctx.restore();
+      }
+
+      if (isClearGold) {
+        // All 4 slots merge into ONE huge glowing GOLD mission!
+        const p = easeOutBack(clamp((t - 11.5) / 0.45, 0, 1));
+        ctx.save();
+        ctx.translate(cx, (topY + botY) / 2);
+        ctx.scale(p, p);
+        ctx.translate(-cx, -(topY + botY) / 2);
+        ctx.shadowColor = '#e9b23a'; ctx.shadowBlur = 45;
+        ctx.fillStyle = 'rgba(233, 178, 58, 0.28)';
+        ctx.strokeStyle = '#e9b23a'; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(cx - topW / 2 + 22, topY + 20);
+        ctx.lineTo(cx + topW / 2 - 22, topY + 20);
+        ctx.lineTo(cx + botW / 2 - 22, botY - 20);
+        ctx.lineTo(cx - botW / 2 + 22, botY - 20);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.shadowColor = 'transparent';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 58px ${SANS}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('ONE MISSION', cx, (topY + botY) / 2 - 18);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = `600 28px ${MONO}`;
+        ctx.fillText('100% FLOW · ZERO NOISE', cx, (topY + botY) / 2 + 44);
+        ctx.restore();
+      } else {
+        for (const s of slots) {
+          const isActive = (t < 4.55 && t >= s.activeAt && s.r === 0)
+            || (t >= 4.55 && t < 6.0 && s.r === 0 && s.c === 0)
+            || (t >= 6.0);
+          drawTrapezoidTile(
+            s.r, s.c,
+            isActive ? `${s.col}44` : '#242730',
+            isActive ? s.col : '#3a3e4a',
+            isActive ? s.label : `SLOT ${s.r * 2 + s.c + 1}`,
+            isActive
+          );
+        }
+      }
+
+      // Live Vertical FOCUS METER on right side (exact refs/18 style!)
+      const mx = cx + 445, my = cy - 220, mh = 420, mw = 48;
+      ctx.fillStyle = '#181a20';
+      ctx.strokeStyle = '#3f4452'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(mx, my, mw, mh, 24); ctx.fill(); ctx.stroke();
+
+      const mFill = isOverload ? 0.96 : (isClearGold ? 1.0 : (t >= 4.55 ? 0.30 : 0.65));
+      const mCol = isOverload ? '#ef4444' : (isClearGold ? '#22c55e' : (t >= 4.55 ? '#22c55e' : '#eab308'));
+      ctx.save();
+      ctx.shadowColor = mCol; ctx.shadowBlur = 22;
+      ctx.fillStyle = mCol;
+      const fh = (mh - 12) * mFill;
+      ctx.beginPath(); ctx.roundRect(mx + 6, my + mh - 6 - fh, mw - 12, fh, 18); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = '#e5e7eb';
+      ctx.font = `700 24px ${SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('FOCUS', mx + mw / 2, my - 22);
+
+      // Red failure tint + spinning freeze loader during overload (6.0 - 7.45s)
+      if (isOverload) {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+        ctx.fillRect(0, 440, W, 920);
+        // Spinning wheel
+        ctx.save();
+        ctx.translate(cx, cy - 30);
+        ctx.rotate(t * 9);
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 1.4); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Tiny grey source / disclaimer line (non-negotiable §0.8!)
+      ctx.fillStyle = '#7c808c';
+      ctx.font = `600 22px ${MONO}`;
+      ctx.textAlign = 'left';
+      ctx.fillText('1 slot = 25% working memory · Source: UC Irvine Attention Study', 145, 1305);
+
+      ctx.restore();
+
+      // === SPEED RATIO OVERLAY CARD (7.45 - 11.4s, exact refs/25 style!) ===
+      if (inRatio) {
+        const rp = easeOutCubic((t - 7.45) / 0.35);
+        ctx.save();
+        ctx.globalAlpha = rp;
+
+        // Top bar: SINGLE TASK
+        ctx.fillStyle = '#9ca3af'; ctx.font = `600 28px ${MONO}`; ctx.textAlign = 'left';
+        ctx.fillText('SINGLE TASK · DEEP FLOW', 160, 680);
+        ctx.fillStyle = '#ffffff'; ctx.font = `700 72px ${SANS}`;
+        ctx.fillText('100% SPEED', 160, 755);
+        ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(160, 795); ctx.lineTo(920, 795); ctx.stroke();
+        // Fast sliding square
+        const sx1 = 180 + ((t * 520) % 680);
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.35)'; ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 4;
+        ctx.fillRect(sx1, 770, 72, 50); ctx.strokeRect(sx1, 770, 72, 50);
+
+        // Big multiplier callout
+        if (t >= 9.45) {
+          const mp = easeOutBack(clamp((t - 9.45) / 0.35, 0, 1));
+          ctx.save();
+          ctx.translate(W / 2, 920); ctx.scale(mp, mp);
+          ctx.fillStyle = '#ef4444'; ctx.font = `700 108px ${SANS}`; ctx.textAlign = 'center';
+          ctx.fillText('23 MIN TAX', 0, 0);
+          ctx.restore();
+        }
+
+        // Bottom bar: MULTITASKING
+        ctx.fillStyle = '#9ca3af'; ctx.font = `600 28px ${MONO}`; ctx.textAlign = 'left';
+        ctx.fillText('MULTITASK · CONTEXT SWITCHING', 160, 1055);
+        ctx.fillStyle = '#f87171'; ctx.font = `700 66px ${SANS}`;
+        ctx.fillText('×4 SLOWER', 160, 1125);
+        ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(160, 1165); ctx.lineTo(920, 1165); ctx.stroke();
+        const sx2 = 180 + ((t * 110) % 680);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.35)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+        ctx.fillRect(sx2, 1140, 72, 50); ctx.strokeRect(sx2, 1140, 72, 50);
+
+        ctx.restore();
+      }
+
+      // === INTERACTIVE COMMENTS CTA PANEL (18.4 - 22.0s, exact refs/57 style!) ===
+      if (inCTA) {
+        const cp = easeOutBack(clamp((t - 18.4) / 0.45, 0, 1));
+        ctx.save();
+        ctx.translate(W / 2, 920);
+        ctx.scale(cp, cp);
+
+        // Dark-mode Comments card
+        const cw = 840, ch = 430;
+        ctx.fillStyle = '#1b1d22';
+        ctx.strokeStyle = '#323640'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 32); ctx.fill(); ctx.stroke();
+
+        // Grab handle + Header
+        ctx.fillStyle = '#4b5563';
+        ctx.beginPath(); ctx.roundRect(-45, -ch / 2 + 18, 90, 8, 4); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = `700 34px ${SANS}`; ctx.textAlign = 'center';
+        ctx.fillText('Comments', 0, -ch / 2 + 78);
+
+        ctx.strokeStyle = '#2d313b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-cw / 2, -ch / 2 + 108); ctx.lineTo(cw / 2, -ch / 2 + 108); ctx.stroke();
+
+        // Choice pills
+        ctx.fillStyle = '#14532d'; ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-360, -70, 330, 88, 18); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.font = `700 30px ${SANS}`;
+        ctx.fillText('1 Mission Only', -195, -16);
+
+        ctx.fillStyle = '#450a0a'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(30, -70, 330, 88, 18); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('5 Tabs Open', 195, -16);
+
+        // Input pill with typed text + blue send button + tapping cursor!
+        ctx.fillStyle = '#111317'; ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-360, 72, 720, 92, 46); ctx.fill(); ctx.stroke();
+
+        const msg = 'Clearing my desk today!';
+        const chars = Math.min(msg.length, Math.max(0, Math.floor((t - 19.2) * 18)));
+        ctx.fillStyle = '#ffffff'; ctx.font = `600 32px ${SANS}`; ctx.textAlign = 'left';
+        ctx.fillText(msg.slice(0, chars) + (chars < msg.length ? '|' : ''), -320, 128);
+
+        // Blue send circle
+        const isTapped = t >= 20.85;
+        ctx.fillStyle = isTapped ? '#2563eb' : '#3d77d1';
+        ctx.beginPath(); ctx.arc(308, 118, isTapped ? 30 : 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = `700 34px ${SANS}`; ctx.textAlign = 'center';
+        ctx.fillText('↑', 308, 130);
+
+        // Pointer cursor moving to tap send button
+        const curT = easeOutCubic(clamp((t - 20.0) / 0.85, 0, 1));
+        const cxP = lerp(180, 316, curT), cyP = lerp(220, 132, curT);
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#000000'; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cxP, cyP); ctx.lineTo(cxP, cyP + 52); ctx.lineTo(cxP + 16, cyP + 38); ctx.lineTo(cxP + 38, cyP + 38);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.restore();
+      }
+    }
+
+    // === 5. EXACT SECTION 2 CAPTION RENDERER (top band y≈360, grey past, white bold current, blue Figma box!) ===
+    function drawCaptions(ctx, t) {
+      const page = PAGES.find((p) => t >= p.t0 && t < p.t1);
+      if (!page) return;
+
+      const visible = page.words.filter((w) => t >= w.t);
+      if (!visible.length) return;
+
+      // Split into max 2 lines (up to 4 words on line 1)
+      const lines = visible.length <= 4 ? [visible] : [visible.slice(0, 4), visible.slice(4)];
+      const curIdx = visible.length - 1;
+      const baseY = lines.length === 1 ? 360 : 330;
+
+      ctx.save();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+
+      let wordGlobalIdx = 0;
+      for (let li = 0; li < lines.length; li++) {
+        const row = lines[li];
+        const y = baseY + li * 74;
+
+        // Measure row width
+        const metrics = row.map((item, idx) => {
+          const gIdx = wordGlobalIdx + idx;
+          const isCurrent = gIdx === curIdx;
+          const isKey = item.w === page.keyword;
+          ctx.font = `${(isCurrent || isKey) ? '700' : '400'} 54px ${SANS}`;
+          return { item, w: ctx.measureText(item.w).width, isCurrent, isKey };
+        });
+
+        const gap = 20;
+        const totalW = metrics.reduce((a, m) => a + m.w, 0) + gap * (metrics.length - 1);
+        let x = W / 2 - totalW / 2;
+
+        for (const m of metrics) {
+          // Signature Figma Blue Selection Box with 2 round corner handles!
+          if (m.isKey) {
+            const boxP = clamp((t - m.item.t) / (4 / FPS), 0, 1);
+            const padX = 12, padY = 10;
+            const bx = x - padX, by = y - 34 - padY / 2, bw = m.w + padX * 2, bh = 68 + padY;
+            ctx.save();
+            ctx.fillStyle = `rgba(61, 119, 209, ${0.14 * boxP})`;
+            ctx.strokeStyle = '#3d77d1';
+            ctx.lineWidth = 3;
+            ctx.fillRect(bx, by, bw * boxP, bh);
+            ctx.strokeRect(bx, by, bw * boxP, bh);
+            // Two filled blue circular handles (16px diameter, 2px white stroke) at top-left & bottom-right
+            if (boxP > 0.5) {
+              for (const [hx, hy] of [[bx, by], [bx + bw, by + bh]]) {
+                ctx.fillStyle = '#3d77d1';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(hx, hy, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
+
+          ctx.font = `${(m.isCurrent || m.isKey) ? '700' : '400'} 54px ${SANS}`;
+          ctx.fillStyle = (m.isCurrent || m.isKey) ? '#ffffff' : '#6e6e6e';
+          ctx.fillText(m.item.w, x, y);
+          x += m.w + gap;
+        }
+        wordGlobalIdx += row.length;
+      }
+      ctx.restore();
+    }
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    function renderFrame(fi) {
+      const f = clamp(Math.round(fi), 0, TOTAL_FRAMES - 1);
+      const t = f / FPS;
+
+      // 1. Pure black / near-black stage with subtle 4% 60px tech grid
+      ctx.fillStyle = '#08090c';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+      // 2. Middle visual explainer stage (y ≈ 430 - 1350)
+      drawFocusDesk(ctx, t);
+
+      // 3. Top caption band (y ≈ 300 - 420)
+      drawCaptions(ctx, t);
+
+      // 4. Bottom mascot bust (y ≈ 1400 - 1920) with 3-frame crossfade dissolve between poses!
+      let pIdx = 0;
+      for (let i = 0; i < POSES.length; i++) {
+        if (t >= POSES[i].t) pIdx = i;
+      }
+      const curP = POSES[pIdx];
+      const prevP = pIdx > 0 ? POSES[pIdx - 1] : curP;
+      const swapT = clamp((t - curP.t) / (3 / FPS), 0, 1);
+      const xPos = W / 2 + lerp(prevP.xOff, curP.xOff, easeOutCubic(swapT));
+
+      // Speaking check from current word timing
+      const page = PAGES.find((p) => t >= p.t0 && t < p.t1);
+      const speaking = !!page && t < 21.4;
+      const blink = (t % 2.9) > 2.81;
+
+      if (swapT < 1 && prevP !== curP) {
+        ctx.save(); ctx.globalAlpha = 1 - swapT;
+        drawNovaPose(ctx, prevP.pose, xPos, 1545, t, speaking, blink);
+        ctx.restore();
+        ctx.save(); ctx.globalAlpha = swapT;
+        drawNovaPose(ctx, curP.pose, xPos, 1545, t, speaking, blink);
+        ctx.restore();
+      } else {
+        drawNovaPose(ctx, curP.pose, xPos, 1545, t, speaking, blink);
+      }
+    }
+
+    window.__filmMeta = { fps: FPS, totalFrames: TOTAL_FRAMES, duration: DURATION, slug: 'focus-desk-motivation' };
+    window.renderFrameBase64 = (fi) => {
+      renderFrame(fi);
+      return canvas.toDataURL('image/png').slice('data:image/png;base64,'.length);
+    };
+
+    document.fonts.ready.then(() => {
+      renderFrame(0);
+      window.__engineReady = true;
+    });
+  </script>
+</body>
+</html>

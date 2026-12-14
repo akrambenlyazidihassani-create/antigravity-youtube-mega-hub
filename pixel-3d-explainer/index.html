@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pixel 3D Explainer — Momentum Flywheel</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #09112d;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    canvas {
+      display: block;
+      width: 1080px; height: 1920px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../stickman-3d-demo/node_modules/three/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="outCanvas" width="1080" height="1920"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+
+    // Exact 4px pixel grid: 270 x 480 internal -> 4x nearest-neighbor -> 1080 x 1920
+    const IW = 270, IH = 480;
+    const OW = 1080, OH = 1920;
+    const FPS = 30;
+    const BPM = 120;
+    const BARS = 12;
+    const DURATION = (BARS * 4 * 60) / BPM; // 24.0s
+    const TOTAL_FRAMES = Math.round(DURATION * FPS); // 720 frames
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeInOutCubic = (t) => {
+      const x = clamp(t, 0, 1);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const easeOutBack = (t) => {
+      const x = clamp(t, 0, 1);
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    };
+
+    // Tiny crisp 5x7 bitmap pixel font so EVERY character sits on the exact 4px grid (zero anti-aliasing!)
+    const FONT_5X7 = {
+      'A':['01110','10001','10001','11111','10001','10001','10001'],
+      'B':['11110','10001','10001','11110','10001','10001','11110'],
+      'C':['01111','10000','10000','10000','10000','10000','01111'],
+      'D':['11110','10001','10001','10001','10001','10001','11110'],
+      'E':['11111','10000','10000','11110','10000','10000','11111'],
+      'F':['11111','10000','10000','11110','10000','10000','10000'],
+      'G':['01111','10000','10000','10111','10001','10001','01111'],
+      'H':['10001','10001','10001','11111','10001','10001','10001'],
+      'I':['11111','00100','00100','00100','00100','00100','11111'],
+      'J':['00111','00010','00010','00010','10010','10010','01100'],
+      'K':['10001','10010','10100','11000','10100','10010','10001'],
+      'L':['10000','10000','10000','10000','10000','10000','11111'],
+      'M':['10001','11011','10101','10101','10001','10001','10001'],
+      'N':['10001','11001','10101','10011','10001','10001','10001'],
+      'O':['01110','10001','10001','10001','10001','10001','01110'],
+      'P':['11110','10001','10001','11110','10000','10000','10000'],
+      'Q':['01110','10001','10001','10001','10101','10010','01101'],
+      'R':['11110','10001','10001','11110','10100','10010','10001'],
+      'S':['01111','10000','10000','01110','00001','00001','11110'],
+      'T':['11111','00100','00100','00100','00100','00100','00100'],
+      'U':['10001','10001','10001','10001','10001','10001','01110'],
+      'V':['10001','10001','10001','10001','01010','01010','00100'],
+      'W':['10001','10001','10001','10101','10101','11011','10001'],
+      'X':['10001','01010','00100','00100','00100','01010','10001'],
+      'Y':['10001','01010','00100','00100','00100','00100','00100'],
+      'Z':['11111','00001','00010','00100','01000','10000','11111'],
+      '0':['01110','10011','10101','10101','11001','10001','01110'],
+      '1':['00100','01100','00100','00100','00100','00100','01110'],
+      '2':['01110','10001','00001','00110','01000','10000','11111'],
+      '3':['11110','00001','00001','01110','00001','00001','11110'],
+      '4':['00010','00110','01010','10010','11111','00010','00010'],
+      '5':['11111','10000','11110','00001','00001','10001','01110'],
+      '6':['01110','10000','11110','10001','10001','10001','01110'],
+      '7':['11111','00001','00010','00100','01000','01000','01000'],
+      '8':['01110','10001','10001','01110','10001','10001','01110'],
+      '9':['01110','10001','10001','01111','00001','00001','01110'],
+      ' ':['00000','00000','00000','00000','00000','00000','00000'],
+      '?':['01110','10001','00001','00110','00100','00000','00100'],
+      '!':['00100','00100','00100','00100','00100','00000','00100'],
+      ':':['00000','00100','00100','00000','00100','00100','00000'],
+      '.':['00000','00000','00000','00000','00000','01100','01100'],
+      ',':['00000','00000','00000','00000','00100','00100','01000'],
+      '=':['00000','00000','11111','00000','11111','00000','00000'],
+      '%':['11001','11010','00100','00100','01011','10011','00000'],
+      '-':['00000','00000','00000','11111','00000','00000','00000'],
+      '\'':['00100','00100','00000','00000','00000','00000','00000'],
+    };
+
+    function drawPixelText(ctx, text, x, y, scale = 1, color = '#110f29', align = 'left', outlineColor = null) {
+      const str = String(text).toUpperCase();
+      const charW = 6 * scale;
+      const totalW = str.length * charW - scale;
+      let sx = Math.round(x);
+      if (align === 'center') sx = Math.round(x - totalW / 2);
+      else if (align === 'right') sx = Math.round(x - totalW);
+      const sy = Math.round(y);
+
+      const drawAt = (ox, oy, col) => {
+        ctx.fillStyle = col;
+        for (let i = 0; i < str.length; i++) {
+          const glyph = FONT_5X7[str[i]] || FONT_5X7[' '];
+          const gx = sx + i * charW + ox;
+          for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 5; c++) {
+              if (glyph[r][c] === '1') {
+                ctx.fillRect(gx + c * scale, sy + r * scale + oy, scale, scale);
+              }
+            }
+          }
+        }
+      };
+
+      if (outlineColor) {
+        drawAt(-1, 0, outlineColor); drawAt(1, 0, outlineColor);
+        drawAt(0, -1, outlineColor); drawAt(0, 1, outlineColor);
+        drawAt(-1, -1, outlineColor); drawAt(1, 1, outlineColor);
+      }
+      drawAt(0, 0, color);
+    }
+
+    // === 1. THREE.JS 3D SCENE AT EXACT 270x480 INTERNAL RESOLUTION ===
+    const glCanvas = document.createElement('canvas');
+    glCanvas.width = IW; glCanvas.height = IH;
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(IW, IH, false);
+    renderer.setClearColor(0x09112d, 1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, IW / IH, 0.1, 40);
+
+    // 4-step toon gradient texture (nearest neighbor)
+    const gradData = new Uint8Array([70, 70, 70, 255, 145, 145, 145, 255, 210, 210, 210, 255, 255, 255, 255, 255]);
+    const gradMap = new THREE.DataTexture(gradData, 4, 1);
+    gradMap.minFilter = THREE.NearestFilter;
+    gradMap.magFilter = THREE.NearestFilter;
+    gradMap.needsUpdate = true;
+
+    const toon = (hex, opts = {}) => new THREE.MeshToonMaterial({ color: hex, gradientMap: gradMap, ...opts });
+
+    // Key light top-left-front + soft fill
+    const keyLight = new THREE.DirectionalLight(0xfff6e0, 2.3);
+    keyLight.position.set(-4, 6, 5);
+    const fillLight = new THREE.HemisphereLight(0x90a6d1, 0x1b1a33, 1.0);
+    scene.add(keyLight, fillLight);
+
+    // Helper: Build chunky toothed 3D gear
+    function buildGear({ teeth = 12, r = 0.7, thickness = 0.24, mat, hubMat }) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.84, r * 0.84, thickness, 20), mat);
+      body.rotation.x = Math.PI / 2;
+      g.add(body);
+
+      const toothGeo = new THREE.BoxGeometry(r * 0.20, r * 0.28, thickness * 0.96);
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        const t = new THREE.Mesh(toothGeo, mat);
+        t.position.set(Math.cos(a) * r * 0.88, Math.sin(a) * r * 0.88, 0);
+        t.rotation.z = a - Math.PI / 2;
+        g.add(t);
+      }
+
+      if (hubMat) {
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.28, r * 0.28, thickness * 1.18, 12), hubMat);
+        hub.rotation.x = Math.PI / 2;
+        g.add(hub);
+      }
+      return g;
+    }
+
+    // Build the 3-Stage 3D Momentum Flywheel Engine along the Z axis!
+    const machine = new THREE.Group();
+    scene.add(machine);
+
+    const yellowMat = toon(0xfcc121);
+    const goldMat = toon(0xfcdb61);
+    const steelMat = toon(0x90a6d1);
+    const darkSteel = toon(0x4a4c6b);
+    const redMat = toon(0xc45244);
+    const blueMat = toon(0x5688b3);
+    const copperMat = toon(0xfda66a);
+    const creamMat = toon(0xfef5dd);
+
+    // Central steel drive shaft
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 3.8, 14), steelMat);
+    shaft.rotation.x = Math.PI / 2;
+    machine.add(shaft);
+
+    // STAGE 1 (Rear, z = -1.1): 1% Habit Input Pinion + Red/Blue Drive Magnets & Copper Coil
+    const stage1 = new THREE.Group();
+    stage1.position.z = -1.1;
+    const pinion = buildGear({ teeth: 8, r: 0.44, thickness: 0.32, mat: redMat, hubMat: creamMat });
+    stage1.add(pinion);
+    const magTop = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.55), redMat);
+    magTop.position.set(0, 0.68, 0);
+    const magBot = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.55), blueMat);
+    magBot.position.set(0, -0.68, 0);
+    const coilL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.48), copperMat);
+    coilL.position.set(-0.62, 0, 0);
+    const coilR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.72, 0.48), copperMat);
+    coilR.position.set(0.62, 0, 0);
+    stage1.add(magTop, magBot, coilL, coilR);
+    machine.add(stage1);
+
+    // STAGE 2 (Middle, z = 0.0): Compound Planetary Gear Stage (Sun + 3 Planet Gears + Ring Carrier)
+    const stage2 = new THREE.Group();
+    const sunGear = buildGear({ teeth: 10, r: 0.36, thickness: 0.28, mat: goldMat, hubMat: redMat });
+    stage2.add(sunGear);
+
+    const carrier = new THREE.Group();
+    const planets = [];
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const pg = buildGear({ teeth: 10, r: 0.34, thickness: 0.26, mat: steelMat, hubMat: yellowMat });
+      pg.position.set(Math.cos(a) * 0.68, Math.sin(a) * 0.68, 0);
+      carrier.add(pg);
+      planets.push(pg);
+      // Red carrier arm
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.08), redMat);
+      arm.position.set(Math.cos(a) * 0.34, Math.sin(a) * 0.34, 0.18);
+      arm.rotation.z = a;
+      carrier.add(arm);
+    }
+    stage2.add(carrier);
+
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.14, 10, 28), darkSteel);
+    stage2.add(outerRing);
+    machine.add(stage2);
+
+    // STAGE 3 (Front, z = +1.1): Massive Yellow & Steel Momentum Flywheel!
+    const stage3 = new THREE.Group();
+    stage3.position.z = 1.1;
+    const flyRim = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.22, 12, 32), yellowMat);
+    const flyInner = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 10, 24), steelMat);
+    stage3.add(flyRim, flyInner);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.14, 0.16), darkSteel);
+      spoke.rotation.z = a;
+      stage3.add(spoke);
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.28, 8), creamMat);
+      bolt.rotation.x = Math.PI / 2;
+      bolt.position.set(Math.cos(a) * 1.15, Math.sin(a) * 1.15, 0.08);
+      stage3.add(bolt);
+    }
+    const flyHub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.36, 16), redMat);
+    flyHub.rotation.x = Math.PI / 2;
+    stage3.add(flyHub);
+    machine.add(stage3);
+
+    // Outer Yellow Housing Shell (switches to translucent X-RAY glass in chapters!)
+    const shellMat = toon(0xfcc121, { transparent: true, opacity: 1.0, side: THREE.DoubleSide });
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 2.7, 24, 1, true), shellMat);
+    shell.rotation.x = Math.PI / 2;
+    shell.position.z = -0.1;
+    machine.add(shell);
+
+    // Internal 270x480 composite canvas (for Bayer dithering + 1px dark outlines + crisp pixel UI)
+    const pixCanvas = document.createElement('canvas');
+    pixCanvas.width = IW; pixCanvas.height = IH;
+    const pctx = pixCanvas.getContext('2d', { willReadFrequently: true });
+
+    const outCanvas = document.getElementById('outCanvas');
+    const octx = outCanvas.getContext('2d');
+    octx.imageSmoothingEnabled = false;
+
+    // 4x4 Bayer ordered dithering matrix
+    const BAYER = [
+      [0, 8, 2, 10],
+      [12, 4, 14, 6],
+      [3, 11, 1, 9],
+      [15, 7, 13, 5],
+    ];
+
+    // Speed schedule per beat (exact mathematical doubling ladder: 3840 RPM / slowFactor)
+    function getSlowFactor(beat) {
+      if (beat < 4) return 1;        // Bar 1: REAL SPEED (3840)
+      if (beat < 5) return 2;        // Dive beat 1
+      if (beat < 6) return 8;        // Dive beat 2
+      if (beat < 7) return 32;       // Dive beat 3
+      if (beat < 16) return 64;      // Dive beat 4 + Ch 1 (60 RPM)
+      if (beat < 24) return 32;      // Ch 2 (120 RPM)
+      if (beat < 32) return 16;      // Ch 3 (240 RPM)
+      if (beat < 36) return 8;       // All Together (480 RPM)
+      if (beat < 38) return 4;       // Ramp 1 (960 RPM)
+      if (beat < 40) return 2;       // Ramp 2 (1920 RPM)
+      return 1;                      // Bars 11-12: REAL SPEED (3840)
+    }
+
+    // Precompute deterministic machineTime per frame so gear speed is physically true!
+    const machineTimes = new Float64Array(TOTAL_FRAMES);
+    let accTime = 0;
+    for (let f = 0; f < TOTAL_FRAMES; f++) {
+      const b = (f / FPS) * (BPM / 60);
+      const sf = getSlowFactor(b);
+      accTime += (1 / FPS) * (24.0 / sf); // rad/s scaled by 1/slowFactor
+      machineTimes[f] = accTime;
+    }
+
+    function projectToInternal(worldPos) {
+      const v = worldPos.clone().project(camera);
+      return {
+        x: Math.round((v.x * 0.5 + 0.5) * IW),
+        y: Math.round((-v.y * 0.5 + 0.5) * IH),
+      };
+    }
+
+    function drawHazardTitle(ctx, line1, line2, keyword, chapterNum = null, subline = null, typeProgress = 1) {
+      const bx = 24, by = 46, bw = IW - 48, bh = line2 ? 40 : 24;
+      // Outer dark 1px border + cream plate
+      ctx.fillStyle = '#0c0b22';
+      ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      ctx.fillStyle = '#fef5dd';
+      ctx.fillRect(bx, by, bw, bh);
+
+      // Yellow/black hazard stripe end caps!
+      for (const ex of [bx + 1, bx + bw - 9]) {
+        ctx.fillStyle = '#fcc121';
+        ctx.fillRect(ex, by + 1, 8, bh - 2);
+        ctx.fillStyle = '#110f29';
+        for (let sy = by + 1; sy < by + bh - 1; sy += 4) {
+          ctx.fillRect(ex, sy, 8, 2);
+        }
+      }
+
+      const full1 = line1.slice(0, Math.ceil(line1.length * clamp(typeProgress * 1.4, 0, 1)));
+      drawPixelText(ctx, full1, IW / 2, by + (line2 ? 6 : 8), 2, '#110f29', 'center');
+
+      if (line2) {
+        const full2 = line2.slice(0, Math.ceil(line2.length * clamp((typeProgress - 0.25) * 1.5, 0, 1)));
+        const col2 = keyword && line2.includes(keyword) ? '#c45244' : '#110f29';
+        drawPixelText(ctx, full2, IW / 2, by + 22, 2, col2, 'center');
+      }
+
+      // Red numbered chapter circle badge overlapping top-left corner
+      if (chapterNum !== null) {
+        const cx = bx + 2, cy = by + 2;
+        ctx.fillStyle = '#0c0b22';
+        ctx.fillRect(cx - 8, cy - 8, 16, 16);
+        ctx.fillStyle = '#c45244';
+        ctx.fillRect(cx - 7, cy - 7, 14, 14);
+        ctx.fillStyle = '#fef5dd';
+        ctx.fillRect(cx - 6, cy - 6, 12, 12);
+        ctx.fillStyle = '#c45244';
+        ctx.fillRect(cx - 5, cy - 5, 10, 10);
+        drawPixelText(ctx, String(chapterNum), cx, cy - 3, 1, '#fef5dd', 'center');
+      }
+
+      // Red stat/answer subline plate under title
+      if (subline) {
+        const sy = by + bh + 4;
+        const sw = IW - 36;
+        const sx = Math.round((IW - sw) / 2);
+        ctx.fillStyle = '#0c0b22';
+        ctx.fillRect(sx - 1, sy - 1, sw + 2, 16);
+        ctx.fillStyle = '#c45244';
+        ctx.fillRect(sx, sy, sw, 14);
+        drawPixelText(ctx, subline, IW / 2, sy + 4, 1, '#fef5dd', 'center');
+      }
+    }
+
+    function drawPartLabel(ctx, anchor3D, text, side = 'right', popT = 1) {
+      if (popT <= 0.02) return;
+      const pt = projectToInternal(anchor3D);
+      const tx = side === 'right' ? Math.min(IW - 12, pt.x + 36) : Math.max(12, pt.x - 36);
+      const ty = clamp(pt.y - 24, 118, IH - 72);
+      const tw = text.length * 6 + 10;
+      const bx = side === 'right' ? tx - tw : tx;
+
+      // 1px leader line + square end-dot
+      ctx.strokeStyle = '#fef5dd';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pt.x + 0.5, pt.y + 0.5);
+      ctx.lineTo(lerp(pt.x, side === 'right' ? bx : bx + tw, clamp(popT * 1.5, 0, 1)) + 0.5, lerp(pt.y, ty + 6, clamp(popT * 1.5, 0, 1)) + 0.5);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0c0b22';
+      ctx.fillRect(pt.x - 2, pt.y - 2, 5, 5);
+      ctx.fillStyle = '#fef5dd';
+      ctx.fillRect(pt.x - 1, pt.y - 1, 3, 3);
+
+      // Cream label tag
+      ctx.fillStyle = '#0c0b22';
+      ctx.fillRect(bx - 1, ty - 1, tw + 2, 15);
+      ctx.fillStyle = '#fef5dd';
+      ctx.fillRect(bx, ty, tw, 13);
+      drawPixelText(ctx, text, bx + 5, ty + 3, 1, '#110f29', 'left');
+    }
+
+    function renderFrame(fi) {
+      const f = clamp(Math.round(fi), 0, TOTAL_FRAMES - 1);
+      const t = f / FPS;
+      const beat = t * (BPM / 60); // 0 .. 48
+      const sf = getSlowFactor(beat);
+      const rpm = Math.round(3840 / sf);
+      const mt = machineTimes[f];
+
+      // Kinematic gear rotation driven by single machineTime
+      pinion.rotation.z = mt * 4.0;
+      sunGear.rotation.z = mt * 2.0;
+      carrier.rotation.z = mt * 0.85;
+      for (const pg of planets) pg.rotation.z = -mt * 2.4;
+      stage3.rotation.z = mt * 0.85;
+
+      // Exploded view spacing & X-ray shell opacity per chapter
+      let explode = 0;
+      let shellOpacity = 0.95;
+      if (beat >= 8 && beat < 16) { explode = easeOutBack((beat - 8) / 1.5) * 0.45; shellOpacity = 0.0; }
+      else if (beat >= 16 && beat < 24) { explode = 0.85 * easeOutBack((beat - 16) / 1.2); shellOpacity = 0.14; }
+      else if (beat >= 24 && beat < 32) { explode = 0.45; shellOpacity = 0.12; }
+      else if (beat >= 32 && beat < 40) { explode = 0.25; shellOpacity = 0.22; }
+      else if (beat >= 40) { explode = 0.0; shellOpacity = beat < 44 ? 0.25 : 0.95; }
+
+      stage1.position.z = -1.1 - explode * 0.65;
+      stage3.position.z = 1.1 + explode * 0.65;
+      shellMat.opacity = shellOpacity;
+      shell.visible = shellOpacity > 0.02;
+
+      // Beat-quantised camera choreography (loops seamlessly back to beat 0 at beat 48!)
+      const openPos = new THREE.Vector3(3.6, 1.5, 4.2);
+      const openLook = new THREE.Vector3(0, -0.1, 0);
+      let camPos = openPos.clone();
+      let camLook = openLook.clone();
+
+      if (beat < 4) {
+        const u = beat / 4;
+        camPos.set(3.6 - Math.sin(u * Math.PI) * 0.25, 1.5, 4.2);
+      } else if (beat < 8) {
+        // Bar 2: Dive into the mechanism!
+        const e = easeInOutCubic((beat - 4) / 4);
+        camPos.lerpVectors(openPos, new THREE.Vector3(2.4, 0.9, 2.4), e);
+      } else if (beat < 16) {
+        // Ch 1: Orbit to Rear 1% Pinion + Magnets
+        const e = easeInOutCubic(clamp((beat - 8) / 2, 0, 1));
+        const drift = (beat - 8) * 0.08;
+        camPos.lerpVectors(new THREE.Vector3(2.4, 0.9, 2.4), new THREE.Vector3(-2.6 + drift, 0.7, -2.9), e);
+        camLook.set(0, -0.1, stage1.position.z);
+      } else if (beat < 24) {
+        // Ch 2: Orbit to Exploded Planetary Gears
+        const e = easeInOutCubic(clamp((beat - 16) / 2, 0, 1));
+        const drift = (beat - 16) * 0.09;
+        camPos.lerpVectors(new THREE.Vector3(-2.0, 0.7, -2.9), new THREE.Vector3(2.9, 1.0, 2.6 - drift), e);
+        camLook.set(0, -0.1, 0);
+      } else if (beat < 32) {
+        // Ch 3: Hero 3/4 view of Heavy Yellow Flywheel
+        const e = easeInOutCubic(clamp((beat - 24) / 2, 0, 1));
+        const drift = (beat - 24) * 0.08;
+        camPos.lerpVectors(new THREE.Vector3(2.9, 1.0, 2.0), new THREE.Vector3(1.5 - drift, 0.6, 3.6), e);
+        camLook.set(0, -0.1, stage3.position.z);
+      } else if (beat < 44) {
+        // All Together + Ramp Up + REAL SPEED
+        const e = easeInOutCubic(clamp((beat - 32) / 2, 0, 1));
+        const ang = (beat - 32) * 0.08;
+        camPos.lerpVectors(new THREE.Vector3(1.2, 0.6, 3.6), new THREE.Vector3(3.6 + Math.sin(ang) * 0.4, 1.5, 4.3), e);
+      } else {
+        // Bar 12: Seamless loop back to EXACT frame 0 framing!
+        const e = easeInOutCubic((beat - 44) / 4);
+        camPos.lerpVectors(new THREE.Vector3(3.9, 1.5, 4.3), openPos, e);
+      }
+
+      camera.position.copy(camPos);
+      camera.lookAt(camLook);
+      renderer.render(scene, camera);
+
+      // === 2. WORKSHOP PIXEL BACKGROUND + 4x4 BAYER DITHER + 1PX DARK SILHOUETTE OUTLINE ===
+      pctx.fillStyle = '#09112d';
+      pctx.fillRect(0, 0, IW, IH);
+
+      // Concentric soft workshop glow rings behind hero machine
+      for (const [r, col] of [[112, '#111938'], [82, '#1b2244'], [52, '#272c52']]) {
+        pctx.fillStyle = col;
+        pctx.beginPath();
+        pctx.arc(IW / 2, IH * 0.56, r, 0, Math.PI * 2);
+        pctx.fill();
+      }
+      // Sparse workshop star specks
+      pctx.fillStyle = '#4a4c6b';
+      for (let i = 0; i < 22; i++) {
+        pctx.fillRect((i * 73 + 19) % IW, (i * 119 + 43) % IH, 1, 1);
+      }
+
+      // Composite Three.js 270x480 render with crisp 1px dark outline + 4x4 Bayer ordered dithering
+      const bgImg = pctx.getImageData(0, 0, IW, IH);
+      pctx.drawImage(glCanvas, 0, 0);
+      const glImg = pctx.getImageData(0, 0, IW, IH);
+      const outImg = pctx.createImageData(IW, IH);
+
+      const isBg = (idx) => glImg.data[idx] === 9 && glImg.data[idx + 1] === 17 && glImg.data[idx + 2] === 45;
+
+      for (let y = 0; y < IH; y++) {
+        for (let x = 0; x < IW; x++) {
+          const i = (y * IW + x) * 4;
+          if (isBg(i)) {
+            // Check 4-neighbors for 1px dark silhouette outline (#0c0b22)
+            let edge = false;
+            if (x > 0 && !isBg(i - 4)) edge = true;
+            else if (x < IW - 1 && !isBg(i + 4)) edge = true;
+            else if (y > 0 && !isBg(i - IW * 4)) edge = true;
+            else if (y < IH - 1 && !isBg(i + IW * 4)) edge = true;
+
+            if (edge) {
+              outImg.data[i] = 12; outImg.data[i + 1] = 11; outImg.data[i + 2] = 34; outImg.data[i + 3] = 255;
+            } else {
+              outImg.data[i] = bgImg.data[i]; outImg.data[i + 1] = bgImg.data[i + 1]; outImg.data[i + 2] = bgImg.data[i + 2]; outImg.data[i + 3] = 255;
+            }
+          } else {
+            // 4x4 Bayer ordered dithering + 6-level channel quantisation (crisp pixel-art bands!)
+            const bVal = (BAYER[y & 3][x & 3] / 16 - 0.5) * 28;
+            for (let c = 0; c < 3; c++) {
+              const q = Math.round(clamp(glImg.data[i + c] + bVal, 0, 255) / 42) * 42;
+              outImg.data[i + c] = clamp(q, 0, 255);
+            }
+            outImg.data[i + 3] = 255;
+          }
+        }
+      }
+      pctx.putImageData(outImg, 0, 0);
+
+      // High-speed yellow pixel speed ring & flying sparks when at REAL SPEED (sf === 1)
+      if (sf <= 2) {
+        const flyCenter = projectToInternal(new THREE.Vector3(0, 0, stage3.position.z));
+        pctx.strokeStyle = '#fcdb61';
+        pctx.lineWidth = sf === 1 ? 2 : 1;
+        pctx.beginPath();
+        pctx.arc(flyCenter.x, flyCenter.y, 44, t * 14, t * 14 + Math.PI * 1.3);
+        pctx.stroke();
+
+        // Single-pixel orange/yellow sparks
+        for (let s = 0; s < 14; s++) {
+          const sa = s * 1.7 + t * 9;
+          const sr = 36 + ((t * 50 + s * 11) % 38);
+          pctx.fillStyle = s % 2 === 0 ? '#fcdb61' : '#fda66a';
+          pctx.fillRect(Math.round(flyCenter.x + Math.cos(sa) * sr), Math.round(flyCenter.y + Math.sin(sa) * sr), 2, 2);
+        }
+      }
+
+      // === 3. "x2 FASTER!" SIGNATURE EVENT ON DOWNBEATS (beats 16, 24, 32, 36, 38) ===
+      const x2Beats = [16, 24, 32, 36, 38];
+      let isX2Event = false;
+      for (const xb of x2Beats) {
+        const dtB = beat - xb;
+        if (dtB >= 0 && dtB < 1.0) {
+          isX2Event = true;
+          // Expanding 1px white ring sweep around machine
+          const rr = Math.round(12 + (dtB / 0.8) * 110);
+          pctx.strokeStyle = '#fef5dd';
+          pctx.lineWidth = 1;
+          pctx.beginPath();
+          pctx.arc(IW / 2, IH * 0.56, rr, 0, Math.PI * 2);
+          pctx.stroke();
+          // Yellow "x2" pixel sticker popping near machine
+          if (dtB < 0.75) {
+            drawPixelText(pctx, 'X2', IW / 2 - 42, Math.round(IH * 0.44 - dtB * 14), 3, '#fcc121', 'center', '#0c0b22');
+          }
+        }
+      }
+
+      // === 4. WORKSHOP TOP HUD (always visible at 4% from top, exact 4px grid!) ===
+      const hy = 16;
+      // Left: Speed Badge
+      const badgeLabel = isX2Event ? 'X2 FASTER!' : (sf === 1 ? 'REAL SPEED' : `${sf}X SLOW`);
+      pctx.fillStyle = '#0c0b22';
+      pctx.fillRect(7, hy - 1, 78, 16);
+      pctx.fillStyle = isX2Event ? '#fef5dd' : '#fcc121';
+      pctx.fillRect(8, hy, 76, 14);
+      pctx.fillStyle = '#c45244';
+      pctx.fillRect(8, hy, 4, 14); // red tab
+      drawPixelText(pctx, badgeLabel, 48, hy + 4, 1, isX2Event ? '#c45244' : '#110f29', 'center');
+
+      // Middle: 10-bar rising speed meter
+      const mx = 92, mw = 74;
+      pctx.fillStyle = '#0c0b22';
+      pctx.fillRect(mx - 1, hy - 3, mw + 2, 18);
+      pctx.fillStyle = '#1b1a33';
+      pctx.fillRect(mx, hy - 2, mw, 16);
+      const speedLevel = sf === 1 ? 10 : Math.max(1, Math.round(10 - Math.log2(sf) * 1.4));
+      for (let b = 0; b < 10; b++) {
+        const bh = 4 + b;
+        pctx.fillStyle = b < speedLevel ? (b > 7 ? '#fcc121' : '#fef5dd') : '#3f496a';
+        pctx.fillRect(mx + 3 + b * 7, hy + 13 - bh, 5, bh);
+      }
+
+      // Right: RPM green LCD box
+      const rx = 172;
+      pctx.fillStyle = '#0c0b22';
+      pctx.fillRect(rx - 1, hy - 1, 91, 16);
+      pctx.fillStyle = '#fcc121';
+      pctx.fillRect(rx, hy, 26, 14);
+      drawPixelText(pctx, 'RPM', rx + 13, hy + 4, 1, '#110f29', 'center');
+      pctx.fillStyle = '#8ff0c9'; // Workshop green LCD
+      pctx.fillRect(rx + 27, hy + 1, 50, 12);
+      drawPixelText(pctx, String(rpm).padStart(4, '0'), rx + 52, hy + 4, 1, '#09112d', 'center');
+      pctx.fillStyle = '#3f496a';
+      pctx.fillRect(rx + 78, hy, 11, 14);
+      drawPixelText(pctx, '!', rx + 83, hy + 4, 1, '#fcc121', 'center');
+
+      // === 5. TITLES, CHAPTERS & 3D-TRACKED PART LABELS ===
+      if (beat < 4) {
+        drawHazardTitle(pctx, 'HOW DOES A', 'FLYWHEEL WORK?', 'FLYWHEEL', null, '3840 RPM: UNSTOPPABLE MOMENTUM', beat / 1.5);
+      } else if (beat < 8) {
+        drawHazardTitle(pctx, 'TOO FAST TO SEE', null, null, null, 'LET\'S SLOW IT DOWN', (beat - 4) / 1.2);
+      } else if (beat < 16) {
+        const ans = beat >= 12 ? 'ONE SMALL PUSH EVERY DAY' : null;
+        drawHazardTitle(pctx, 'WHAT STARTS IT?', null, null, 1, ans, (beat - 8) / 1.2);
+        if (beat >= 9) drawPartLabel(pctx, new THREE.Vector3(0, 0.2, stage1.position.z), '1% PINION', 'right', beat - 9);
+        if (beat >= 10) drawPartLabel(pctx, new THREE.Vector3(-0.6, 0, stage1.position.z), 'DAILY SPARK', 'left', beat - 10);
+      } else if (beat < 24) {
+        const ans = beat >= 20 ? 'CONSISTENCY = 16X FORCE' : null;
+        drawHazardTitle(pctx, 'WHY GEARS?', null, null, 2, ans, (beat - 16) / 1.2);
+        if (beat >= 17) drawPartLabel(pctx, new THREE.Vector3(0, 0.1, 0), 'SUN GEAR', 'left', beat - 17);
+        if (beat >= 18) drawPartLabel(pctx, new THREE.Vector3(0.68, 0.2, 0), 'COMPOUND GEARS', 'right', beat - 18);
+      } else if (beat < 32) {
+        const forceStep = Math.pow(2, Math.min(4, Math.floor((beat - 24) / 1.5)));
+        const ans = beat >= 28 ? 'THE WHEEL SPINS ITSELF' : `MOMENTUM: ${forceStep}X`;
+        drawHazardTitle(pctx, 'WHY MOMENTUM?', null, null, 3, ans, (beat - 24) / 1.2);
+        if (beat >= 25) drawPartLabel(pctx, new THREE.Vector3(0.9, 0.5, stage3.position.z), 'HEAVY FLYWHEEL', 'right', beat - 25);
+      } else if (beat < 36) {
+        drawHazardTitle(pctx, 'ALL TOGETHER', null, null, null, 'EVERY HABIT COMPOUNDS', (beat - 32) / 1.2);
+        drawPartLabel(pctx, new THREE.Vector3(0, 0.4, stage1.position.z), 'HABIT', 'left', 1);
+        drawPartLabel(pctx, new THREE.Vector3(0, -0.4, 0), 'GEARS', 'left', 1);
+        drawPartLabel(pctx, new THREE.Vector3(0.8, 0.4, stage3.position.z), 'MOMENTUM', 'right', 1);
+      } else if (beat < 40) {
+        drawHazardTitle(pctx, beat >= 38 ? 'FULL POWER!' : 'SPEEDING UP!', null, null, null, 'DON\'T STOP NOW', 1);
+      } else if (beat < 44) {
+        // REAL SPEED white flash (first 2 frames) + big red/white REAL SPEED stamp + closing stat
+        if (beat < 40.25) {
+          pctx.fillStyle = '#fef5dd';
+          pctx.fillRect(0, 0, IW, IH);
+        } else {
+          drawHazardTitle(pctx, 'HARD TO START.', 'IMPOSSIBLE TO STOP.', 'IMPOSSIBLE', null, '3840 RPM · KEEP SPINNING', (beat - 40.25) / 1.2);
+          drawPixelText(pctx, 'REAL', 74, 345, 4, '#fef5dd', 'center', '#0c0b22');
+          drawPixelText(pctx, 'SPEED', 82, 377, 4, '#c45244', 'center', '#0c0b22');
+        }
+      } else {
+        // Bar 12: Re-type opening title cleanly for seamless loop into frame 0!
+        drawHazardTitle(pctx, 'HOW DOES A', 'FLYWHEEL WORK?', 'FLYWHEEL', null, '3840 RPM: UNSTOPPABLE MOMENTUM', (beat - 44) / 2.5);
+      }
+
+      // === 6. EXACT 4x NEAREST-NEIGHBOR UPSCALE TO 1080x1920 ===
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(pixCanvas, 0, 0, IW, IH, 0, 0, OW, OH);
+    }
+
+    window.__filmMeta = { fps: FPS, totalFrames: TOTAL_FRAMES, duration: DURATION, slug: 'flywheel-motivation' };
+    window.renderFrameBase64 = (fi) => {
+      renderFrame(fi);
+      return outCanvas.toDataURL('image/png').slice('data:image/png;base64,'.length);
+    };
+
+    renderFrame(0);
+    window.__engineReady = true;
+  </script>
+</body>
+</html>

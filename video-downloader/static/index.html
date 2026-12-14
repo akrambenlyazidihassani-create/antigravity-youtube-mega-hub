@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipVault — Downloader & Math Video Generator</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --border: #263044;
+      --text: #eef2f8;
+      --muted: #8b98b1;
+      --accent: #6366f1;
+      --accent-hover: #7c7ff6;
+      --yt: #ff2d46;
+      --tt: #00f2ea;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #182036 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 20px 64px;
+      line-height: 1.5;
+    }
+
+    .container { max-width: 820px; margin: 0 auto; transition: max-width 0.2s ease; }
+    .container.wide { max-width: 1560px; }
+    .ring-frame {
+      width: 100%;
+      height: calc(100vh - 150px);
+      min-height: 760px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0e1118;
+      display: block;
+    }
+    #tab-rings { padding: 10px; }
+    .ring-note { font-size: 13px; color: var(--muted); margin: 2px 4px 10px; }
+
+    header { text-align: center; margin-bottom: 26px; }
+
+    .badge-row { display: inline-flex; gap: 8px; margin-bottom: 10px; }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+    .pill.yt { color: #ff6b7d; border-color: rgba(255, 45, 70, 0.35); }
+    .pill.tt { color: #5efaf4; border-color: rgba(0, 242, 234, 0.35); }
+    .pill.math { color: #c4b5fd; border-color: rgba(139, 127, 245, 0.45); }
+
+    h1 { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 15px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    .input-row { display: flex; gap: 10px; }
+
+    input[type="url"], input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 112px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+    }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #232c40; }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .quality-row, .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+    .preset-row { margin-top: 0; margin-bottom: 16px; }
+    .quality-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+
+    .q-btn, .preset-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .q-btn.active, .preset-btn.active {
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; color: var(--muted); font-weight: 550; }
+    .field .hint { font-size: 12px; color: var(--muted); }
+
+    .error-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 14px;
+      display: none;
+    }
+
+    .preview {
+      display: none;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      gap: 16px;
+      align-items: center;
+    }
+    .preview.visible { display: flex; }
+    .preview img {
+      width: 156px; height: 92px; object-fit: cover;
+      border-radius: 10px; background: var(--surface-2); flex-shrink: 0;
+    }
+    .preview-meta { flex: 1; min-width: 0; }
+    .preview-title {
+      font-size: 16px; font-weight: 650; margin-bottom: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .preview-sub { font-size: 13px; color: var(--muted); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; color: var(--muted); }
+    .progress-bar-bg { height: 8px; border-radius: 999px; background: #0d121b; overflow: hidden; }
+    .progress-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), #22d3ee);
+      transition: width 0.2s ease;
+    }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .section-head h2 { font-size: 16px; font-weight: 650; }
+    .file-list { display: flex; flex-direction: column; gap: 10px; }
+    .file-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .file-info { min-width: 0; flex: 1; }
+    .file-name { font-size: 14px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .file-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-link {
+      text-decoration: none;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-link:hover { background: rgba(34, 197, 94, 0.26); }
+    .empty-state { text-align: center; color: var(--muted); font-size: 14px; padding: 18px 0; }
+
+    @media (max-width: 640px) {
+      .input-row { flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; }
+      .preview { flex-direction: column; align-items: flex-start; }
+      .preview img { width: 100%; height: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge-row">
+        <span class="pill yt">YouTube</span>
+        <span class="pill tt">TikTok</span>
+        <span class="pill math">Math Explainer Studio</span>
+        <span class="pill tt">Ring Escape</span>
+      </div>
+      <h1>ClipVault</h1>
+      <p>Download YouTube & TikTok videos or generate Manim-style animated math explainers.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="downloader" type="button">Video Downloader</button>
+      <button class="tab-btn" data-tab="generator" type="button">Math Video Generator</button>
+      <button class="tab-btn" data-tab="audiocover" type="button">🎵 Audio → Math Cover</button>
+      <button class="tab-btn" data-tab="rings" type="button">⭕ Ring Escape</button>
+    </div>
+
+    <!-- DOWNLOADER TAB -->
+    <section id="tab-downloader" class="card tab-panel active">
+      <div class="input-row">
+        <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=... or https://www.tiktok.com/@user/video/..." />
+        <button id="infoBtn" class="btn-secondary" type="button">Preview</button>
+        <button id="downloadBtn" class="btn-primary" type="button">Download</button>
+      </div>
+
+      <div class="quality-row">
+        <span class="quality-label">Quality:</span>
+        <button class="q-btn active" data-q="best" type="button">Best MP4</button>
+        <button class="q-btn" data-q="1080p" type="button">1080p</button>
+        <button class="q-btn" data-q="720p" type="button">720p</button>
+        <button class="q-btn" data-q="480p" type="button">480p</button>
+        <button class="q-btn" data-q="audio_mp3" type="button">Audio MP3</button>
+      </div>
+
+      <div id="errorBox" class="error-box"></div>
+
+      <div id="preview" class="preview">
+        <img id="previewThumb" src="" alt="Video thumbnail" />
+        <div class="preview-meta">
+          <div id="previewTitle" class="preview-title"></div>
+          <div class="preview-sub">
+            <span id="previewPlatform" class="pill"></span>
+            <span id="previewUploader"></span>
+            <span id="previewDuration"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="progressWrap" class="progress-wrap">
+        <div class="progress-top">
+          <span id="progressStatus">Starting...</span>
+          <span id="progressStats">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATH VIDEO GENERATOR TAB -->
+    <section id="tab-generator" class="card tab-panel">
+      <div class="preset-row" id="presetRow">
+        <span class="quality-label">Presets:</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="genTitle">Video Title</label>
+          <input id="genTitle" type="text" value="Net Change Theorem" />
+        </div>
+        <div class="field">
+          <label for="genExpr">Function f(x) or v(t)</label>
+          <input id="genExpr" type="text" value="2*t - 2" placeholder="e.g. 2*t - 2, x**2, sin(x)" />
+        </div>
+        <div class="field">
+          <label for="genXMin">Interval Start (x_min)</label>
+          <input id="genXMin" type="number" step="any" value="0" />
+        </div>
+        <div class="field">
+          <label for="genXMax">Interval End (x_max)</label>
+          <input id="genXMax" type="number" step="any" value="3" />
+        </div>
+        <div class="field">
+          <label for="genAspect">Aspect Ratio</label>
+          <select id="genAspect">
+            <option value="16:9">16:9 Landscape (1920x1080 YouTube)</option>
+            <option value="9:16">9:16 Vertical (1080x1920 TikTok / Shorts)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="genTheme">Color Theme</label>
+          <select id="genTheme">
+            <option value="lavender">Lavender (3B1B / Calculus Style)</option>
+            <option value="cyan">Cyan</option>
+            <option value="emerald">Emerald</option>
+            <option value="amber">Amber</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="genSteps">Step-by-Step Equations (one per line, wrap LaTeX in $...$, prefix with ! to highlight)</label>
+          <textarea id="genSteps"></textarea>
+        </div>
+        <div class="field">
+          <label for="genDuration">Duration (seconds)</label>
+          <input id="genDuration" type="number" min="4" max="30" value="12" />
+        </div>
+        <div class="field" style="justify-content: flex-end;">
+          <button id="generateBtn" class="btn-primary" type="button" style="height: 43px;">Generate Math Video</button>
+        </div>
+      </div>
+
+      <div id="genErrorBox" class="error-box"></div>
+
+      <div id="genProgressWrap" class="progress-wrap">
+        <div class="progress-top">
+          <span id="genProgressStatus">Rendering...</span>
+          <span id="genProgressStats">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="genProgressFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUDIO TO MATH COVER TAB -->
+    <section id="tab-audiocover" class="card tab-panel">
+      <p style="font-size: 13px; color: var(--muted); margin-bottom: 16px;">
+        Upload any <b>MP3 / WAV / M4A</b> audio (or pick a ClipVault download). ClipVault decomposes the track into 4 live musical stem curves
+        (<b>y₁ bass</b>, <b>y₂ lead</b>, <b>y₃ chords</b>, <b>y₄ hats</b> + <b>kick ≈ e⁻¹⁴ᵘ·sin(2π·145√u)</b>), synthesizes a punchy equation cover, and draws it left-to-right in the <i>y = hardtekk</i> / SoundLabs style.
+      </p>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="acFile">Upload MP3 / Audio File</label>
+          <input id="acFile" type="file" accept=".mp3,.wav,.m4a,.ogg,.flac,.aac,.mp4,.webm,audio/*" style="padding: 9px 12px;" />
+        </div>
+        <div class="field full">
+          <label for="acExisting">Or Pick From ClipVault Downloads</label>
+          <select id="acExisting">
+            <option value="">— Use uploaded file above —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="acTitle">Equation Name (y = ...)</label>
+          <input id="acTitle" type="text" placeholder="e.g. super funk (auto from filename)" />
+        </div>
+        <div class="field">
+          <label for="acStyle">Cover Audio Mode</label>
+          <select id="acStyle">
+            <option value="math_synth">Pure Equation Synth Cover (Bass + Lead + Chords + 808 Kick)</option>
+            <option value="hybrid">Hybrid Cover (Equation Synth + Original Track)</option>
+            <option value="original_sync">Original Track + Live Equation Sync</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="acAspect">Aspect Ratio</label>
+          <select id="acAspect">
+            <option value="16:9">16:9 Landscape (1920x1080 YouTube)</option>
+            <option value="9:16">9:16 Vertical (1080x1920 TikTok / Shorts)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="acTheme">Visual Style</label>
+          <select id="acTheme">
+            <option value="paper">Light Math Paper (y = hardtekk / SoundLabs Style)</option>
+            <option value="dark">Dark Studio Mode</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="acStart">Start Time (sec) / Duration (sec)</label>
+          <div style="display: flex; gap: 8px;">
+            <input id="acStart" type="number" min="0" step="0.5" value="0" title="Start second" />
+            <input id="acDuration" type="number" min="3" max="60" step="1" value="15" title="Clip duration (3-60s)" />
+          </div>
+        </div>
+        <input id="acHarmonics" type="hidden" value="12" />
+        <div class="field full">
+          <button id="acGenerateBtn" class="btn-primary" type="button" style="width: 100%; height: 44px;">
+            🎵 Decompose Audio & Generate Math Cover Video
+          </button>
+        </div>
+      </div>
+
+      <div id="acErrorBox" class="error-box"></div>
+
+      <div id="acProgressWrap" class="progress-wrap">
+        <div class="progress-top">
+          <span id="acProgressStatus">Analyzing audio...</span>
+          <span id="acProgressStats">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="acProgressFill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <div id="acResultWrap" style="display: none; margin-top: 18px;">
+        <video id="acResultVideo" controls style="width: 100%; max-height: 440px; border-radius: 12px; background: #000; border: 1px solid var(--border);"></video>
+      </div>
+    </section>
+
+    <!-- RING ESCAPE TAB -->
+    <section id="tab-rings" class="card tab-panel">
+      <div class="ring-note">Ball × 5,000 rotating rings: the song plays muffled, goes UP on every streak, then drops to 100%.
+        Tip: download a song as <b>Audio MP3</b> in the Video Downloader tab, then pick it from “📚 Use a song from ClipVault downloads”. Rendered MP4s appear in the file list below.</div>
+      <iframe id="ringFrame" class="ring-frame" title="Ring Escape" data-src="/ring-escape/?tool=rings&host=clipvault" allow="autoplay"></iframe>
+    </section>
+
+    <!-- FILES LIST -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Downloaded & Generated Files</h2>
+        <button id="refreshBtn" class="btn-secondary" type="button" style="padding: 6px 12px; font-size: 12px;">Refresh</button>
+      </div>
+      <div id="fileList" class="file-list">
+        <div class="empty-state">No files yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Tabs
+    const ringFrame = document.getElementById("ringFrame");
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        const isRings = btn.dataset.tab === "rings";
+        document.querySelector(".container").classList.toggle("wide", isRings);
+        if (isRings && !ringFrame.src) ringFrame.src = ringFrame.dataset.src; // lazy-load
+      });
+    });
+
+    // Ring Escape renders land in the library -> refresh the file list
+    window.addEventListener("message", (e) => {
+      if (e.origin === window.location.origin && e.data && e.data.type === "clipvault:file-ready") loadFiles();
+    });
+
+    // Downloader elements
+    const urlInput = document.getElementById("urlInput");
+    const infoBtn = document.getElementById("infoBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const errorBox = document.getElementById("errorBox");
+    const preview = document.getElementById("preview");
+    const previewThumb = document.getElementById("previewThumb");
+    const previewTitle = document.getElementById("previewTitle");
+    const previewPlatform = document.getElementById("previewPlatform");
+    const previewUploader = document.getElementById("previewUploader");
+    const previewDuration = document.getElementById("previewDuration");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressStatus = document.getElementById("progressStatus");
+    const progressStats = document.getElementById("progressStats");
+    const progressFill = document.getElementById("progressFill");
+    const fileList = document.getElementById("fileList");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    // Generator elements
+    const presetRow = document.getElementById("presetRow");
+    const genTitle = document.getElementById("genTitle");
+    const genExpr = document.getElementById("genExpr");
+    const genXMin = document.getElementById("genXMin");
+    const genXMax = document.getElementById("genXMax");
+    const genAspect = document.getElementById("genAspect");
+    const genTheme = document.getElementById("genTheme");
+    const genSteps = document.getElementById("genSteps");
+    const genDuration = document.getElementById("genDuration");
+    const generateBtn = document.getElementById("generateBtn");
+    const genErrorBox = document.getElementById("genErrorBox");
+    const genProgressWrap = document.getElementById("genProgressWrap");
+    const genProgressStatus = document.getElementById("genProgressStatus");
+    const genProgressStats = document.getElementById("genProgressStats");
+    const genProgressFill = document.getElementById("genProgressFill");
+
+    let selectedQuality = "best";
+    let pollTimer = null;
+    let genPollTimer = null;
+    let presetsData = {};
+
+    document.querySelectorAll(".q-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".q-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedQuality = btn.dataset.q;
+      });
+    });
+
+    function showError(box, msg) {
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+    function clearError(box) {
+      box.textContent = "";
+      box.style.display = "none";
+    }
+
+    async function loadPresets() {
+      try {
+        const res = await fetch("/api/generator/presets");
+        const data = await res.json();
+        presetsData = data.presets || {};
+        const keys = Object.keys(presetsData);
+        keys.forEach((key, idx) => {
+          const p = presetsData[key];
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "preset-btn" + (idx === 0 ? " active" : "");
+          b.textContent = p.label;
+          b.addEventListener("click", () => {
+            document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+            b.classList.add("active");
+            applyPreset(p);
+          });
+          presetRow.appendChild(b);
+          if (idx === 0) applyPreset(p);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function applyPreset(p) {
+      genTitle.value = p.title;
+      genExpr.value = p.expr;
+      genXMin.value = p.x_min;
+      genXMax.value = p.x_max;
+      genTheme.value = p.theme || "lavender";
+      genSteps.value = (p.steps || []).join("\n");
+    }
+
+    async function fetchPreview() {
+      const url = urlInput.value.trim();
+      if (!url) return showError(errorBox, "Please paste a YouTube or TikTok URL first.");
+      clearError(errorBox);
+      infoBtn.disabled = true;
+      infoBtn.textContent = "Loading...";
+      try {
+        const res = await fetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to fetch info.");
+
+        previewThumb.src = data.thumbnail || "";
+        previewTitle.textContent = data.title;
+        previewPlatform.textContent = data.platform === "tiktok" ? "TikTok" : "YouTube";
+        previewPlatform.className = "pill " + (data.platform === "tiktok" ? "tt" : "yt");
+        previewUploader.textContent = data.uploader;
+        previewDuration.textContent = data.duration;
+        preview.classList.add("visible");
+      } catch (err) {
+        showError(errorBox, err.message);
+      } finally {
+        infoBtn.disabled = false;
+        infoBtn.textContent = "Preview";
+      }
+    }
+
+    async function startDownload() {
+      const url = urlInput.value.trim();
+      if (!url) return showError(errorBox, "Please paste a YouTube or TikTok URL first.");
+      clearError(errorBox);
+      downloadBtn.disabled = true;
+      progressWrap.classList.add("visible");
+      progressStatus.textContent = "Queued...";
+      progressStats.textContent = "0%";
+      progressFill.style.width = "0%";
+
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, quality: selectedQuality }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to start download.");
+        pollDownload(data.job_id);
+      } catch (err) {
+        showError(errorBox, err.message);
+        downloadBtn.disabled = false;
+      }
+    }
+
+    function pollDownload(jobId) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/progress/${jobId}`);
+          const job = await res.json();
+          if (!res.ok) throw new Error(job.detail || "Progress check failed.");
+          progressFill.style.width = `${job.percent || 0}%`;
+
+          if (job.status === "downloading") {
+            progressStatus.textContent = "Downloading...";
+            const extra = [job.speed, job.eta ? `ETA ${job.eta}` : ""].filter(Boolean).join(" • ");
+            progressStats.textContent = `${job.percent}%${extra ? " • " + extra : ""}`;
+          } else if (job.status === "processing") {
+            progressStatus.textContent = "Merging / converting...";
+            progressStats.textContent = "99%";
+          } else if (job.status === "done") {
+            clearInterval(pollTimer);
+            progressStatus.innerHTML = `Completed: <b>${job.filename}</b> &nbsp; <a class="btn-link" href="/api/files/${encodeURIComponent(job.filename)}" download>Save to PC</a>`;
+            progressStats.textContent = "100%";
+            downloadBtn.disabled = false;
+            loadFiles();
+          } else if (job.status === "error") {
+            clearInterval(pollTimer);
+            progressStatus.textContent = "Failed";
+            showError(errorBox, job.error || "Download failed.");
+            downloadBtn.disabled = false;
+          }
+        } catch (err) {
+          clearInterval(pollTimer);
+          showError(errorBox, err.message);
+          downloadBtn.disabled = false;
+        }
+      }, 600);
+    }
+
+    async function startGenerate() {
+      clearError(genErrorBox);
+      generateBtn.disabled = true;
+      genProgressWrap.classList.add("visible");
+      genProgressStatus.textContent = "Starting render...";
+      genProgressStats.textContent = "0%";
+      genProgressFill.style.width = "0%";
+
+      const payload = {
+        title: genTitle.value.trim() || "Math Explainer",
+        expr: genExpr.value.trim(),
+        x_min: parseFloat(genXMin.value),
+        x_max: parseFloat(genXMax.value),
+        aspect: genAspect.value,
+        theme: genTheme.value,
+        duration: parseFloat(genDuration.value) || 12,
+        steps: genSteps.value.split("\n").map((s) => s.trim()).filter(Boolean),
+      };
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to start generation.");
+        pollGenerate(data.job_id);
+      } catch (err) {
+        showError(genErrorBox, err.message);
+        generateBtn.disabled = false;
+      }
+    }
+
+    function pollGenerate(jobId) {
+      if (genPollTimer) clearInterval(genPollTimer);
+      genPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/progress/${jobId}`);
+          const job = await res.json();
+          if (!res.ok) throw new Error(job.detail || "Status check failed.");
+          genProgressFill.style.width = `${job.percent || 0}%`;
+
+          if (job.status === "rendering" || job.status === "queued") {
+            genProgressStatus.textContent = "Rendering animation frames...";
+            genProgressStats.textContent = `${job.percent || 0}%`;
+          } else if (job.status === "done") {
+            clearInterval(genPollTimer);
+            genProgressStatus.textContent = `Generated: ${job.filename}`;
+            genProgressStats.textContent = "100%";
+            generateBtn.disabled = false;
+            loadFiles();
+          } else if (job.status === "error") {
+            clearInterval(genPollTimer);
+            genProgressStatus.textContent = "Failed";
+            showError(genErrorBox, job.error || "Generation failed.");
+            generateBtn.disabled = false;
+          }
+        } catch (err) {
+          clearInterval(genPollTimer);
+          showError(genErrorBox, err.message);
+          generateBtn.disabled = false;
+        }
+      }, 500);
+    }
+
+    async function loadFiles() {
+      try {
+        const res = await fetch("/api/files");
+        const data = await res.json();
+        if (!data.files || data.files.length === 0) {
+          fileList.innerHTML = '<div class="empty-state">No files yet.</div>';
+          return;
+        }
+        fileList.innerHTML = "";
+        for (const f of data.files) {
+          const row = document.createElement("div");
+          row.className = "file-item";
+          row.innerHTML = `
+            <div class="file-info">
+              <div class="file-name" title="${f.name.replace(/"/g, "&quot;")}">${f.name}</div>
+              <div class="file-sub">${f.size_mb} MB • ${f.modified}</div>
+            </div>
+            <div class="file-actions">
+              <a class="btn-link" href="/api/files/${encodeURIComponent(f.name)}" download>Save</a>
+              <button class="btn-danger" type="button">Delete</button>
+            </div>
+          `;
+          row.querySelector(".btn-danger").addEventListener("click", async () => {
+            await fetch(`/api/files/${encodeURIComponent(f.name)}`, { method: "DELETE" });
+            loadFiles();
+          });
+          fileList.appendChild(row);
+        }
+
+        // Populate Audio -> Math Cover existing file dropdown
+        const acExisting = document.getElementById("acExisting");
+        if (acExisting) {
+          const prev = acExisting.value;
+          acExisting.innerHTML = '<option value="">— Use uploaded file above —</option>';
+          for (const f of data.files) {
+            const opt = document.createElement("option");
+            opt.value = f.name;
+            opt.textContent = f.name;
+            acExisting.appendChild(opt);
+          }
+          acExisting.value = prev;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Audio -> Math Cover logic
+    const acFile = document.getElementById("acFile");
+    const acExisting = document.getElementById("acExisting");
+    const acTitle = document.getElementById("acTitle");
+    const acStyle = document.getElementById("acStyle");
+    const acHarmonics = document.getElementById("acHarmonics");
+    const acAspect = document.getElementById("acAspect");
+    const acTheme = document.getElementById("acTheme");
+    const acStart = document.getElementById("acStart");
+    const acDuration = document.getElementById("acDuration");
+    const acGenerateBtn = document.getElementById("acGenerateBtn");
+    const acErrorBox = document.getElementById("acErrorBox");
+    const acProgressWrap = document.getElementById("acProgressWrap");
+    const acProgressStatus = document.getElementById("acProgressStatus");
+    const acProgressStats = document.getElementById("acProgressStats");
+    const acProgressFill = document.getElementById("acProgressFill");
+    const acResultWrap = document.getElementById("acResultWrap");
+    const acResultVideo = document.getElementById("acResultVideo");
+    let acPollTimer = null;
+
+    async function startAudioCover() {
+      const uploaded = acFile.files && acFile.files[0];
+      const existing = acExisting.value;
+      if (!uploaded && !existing) {
+        return showError(acErrorBox, "Please upload an MP3/audio file or select one from ClipVault downloads.");
+      }
+      clearError(acErrorBox);
+      acGenerateBtn.disabled = true;
+      acResultWrap.style.display = "none";
+      acProgressWrap.classList.add("visible");
+      acProgressStatus.textContent = "Uploading & decoding audio...";
+      acProgressStats.textContent = "0%";
+      acProgressFill.style.width = "0%";
+
+      const fd = new FormData();
+      if (uploaded) fd.append("file", uploaded);
+      if (existing) fd.append("existing_file", existing);
+      fd.append("title", acTitle.value.trim());
+      fd.append("n_harmonics", acHarmonics.value);
+      fd.append("style", acStyle.value);
+      fd.append("aspect", acAspect.value);
+      fd.append("theme", acTheme.value);
+      fd.append("start_sec", acStart.value || "0");
+      fd.append("max_duration", acDuration.value || "15");
+
+      try {
+        const res = await fetch("/api/audio-cover/generate", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to start audio cover generation.");
+        pollAudioCover(data.job_id);
+      } catch (err) {
+        showError(acErrorBox, err.message);
+        acGenerateBtn.disabled = false;
+      }
+    }
+
+    function pollAudioCover(jobId) {
+      if (acPollTimer) clearInterval(acPollTimer);
+      acPollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/progress/${jobId}`);
+          const job = await res.json();
+          if (!res.ok) throw new Error(job.detail || "Status check failed.");
+          acProgressFill.style.width = `${job.percent || 0}%`;
+          acProgressStats.textContent = `${job.percent || 0}%`;
+
+          if (job.status === "rendering" || job.status === "queued") {
+            acProgressStatus.textContent = job.stage || "Decomposing & rendering...";
+          } else if (job.status === "done") {
+            clearInterval(acPollTimer);
+            acProgressStatus.textContent = job.stage || `Completed: ${job.filename}`;
+            acProgressStats.textContent = "100%";
+            acGenerateBtn.disabled = false;
+            acResultVideo.src = `/api/stream/${encodeURIComponent(job.filename)}`;
+            acResultWrap.style.display = "block";
+            loadFiles();
+          } else if (job.status === "error") {
+            clearInterval(acPollTimer);
+            acProgressStatus.textContent = "Failed";
+            showError(acErrorBox, job.error || "Audio cover generation failed.");
+            acGenerateBtn.disabled = false;
+          }
+        } catch (err) {
+          clearInterval(acPollTimer);
+          showError(acErrorBox, err.message);
+          acGenerateBtn.disabled = false;
+        }
+      }, 500);
+    }
+
+    infoBtn.addEventListener("click", fetchPreview);
+    downloadBtn.addEventListener("click", startDownload);
+    generateBtn.addEventListener("click", startGenerate);
+    acGenerateBtn.addEventListener("click", startAudioCover);
+    refreshBtn.addEventListener("click", loadFiles);
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") fetchPreview();
+    });
+
+    loadPresets();
+    loadFiles();
+  </script>
+</body>
+</html>

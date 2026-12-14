@@ -1,0 +1,7 @@
+yt-dlp
+fastapi
+uvicorn
+python-multipart
+imageio-ffmpeg
+matplotlib
+numpy

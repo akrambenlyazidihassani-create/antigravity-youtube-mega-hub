@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Image &amp; SVG → Fourier Sound &amp; Music Studio (1080×1920 @ 60fps)</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Fixed 1080x1920 vertical YouTube Shorts stage -->
+      <div id="stage-wrapper">
+        <div id="stage">
+          <!-- Full-frame canvas for Fractal, Ring Escape & Math Explainer modes -->
+          <canvas id="fractal-canvas" class="fractal-canvas hidden" width="1080" height="1920"></canvas>
+          <div id="math-explainer-overlay" class="math-explainer-overlay hidden"></div>
+
+          <header class="header">
+            <h1 class="title">
+              <div id="stage-title-1">I turned Cristiano Ronaldo</div>
+              <span id="stage-title-2">into Math &amp; Music</span>
+            </h1>
+            <div id="hook-subtitle" class="hook-subtitle">wait for the full portrait</div>
+            <div id="progress-bars" class="progress-bars"></div>
+          </header>
+
+          <!-- Main Music View -->
+          <main id="music-view">
+            <div class="viewport-frame" id="viewport-frame">
+              <canvas id="epicycle-canvas" width="940" height="420"></canvas>
+            </div>
+
+            <div class="function-label" id="function-label">function 1 of 8</div>
+
+            <div class="graph-container">
+              <canvas id="graph-canvas" width="940" height="240"></canvas>
+            </div>
+
+            <div class="formula-block">
+              <div id="formula-main" class="formula-main"></div>
+              <div id="formula-readout" class="formula-readout"></div>
+            </div>
+
+            <div id="function-caption" class="function-caption"></div>
+          </main>
+
+          <!-- Outro Card -->
+          <section id="outro-view" class="outro-view hidden">
+            <div class="album-card">
+              <canvas id="outro-art" width="320" height="260"></canvas>
+              <div id="outro-album-title" class="album-title">Cristiano Ronaldo</div>
+              <div id="outro-album-artist" class="album-artist">FourierSound</div>
+            </div>
+            <div class="out-now-pill">COMMENT NEXT IMAGE 👇</div>
+            <div class="outro-sub">100% synthesized from Fourier Epicycles</div>
+          </section>
+
+          <footer class="footer">
+            <div id="layer-tracker" class="layer-tracker"></div>
+            <div class="brand-row">
+              <span class="platform-dot spotify">♪</span>
+              <span class="platform-dot ytmusic">▶</span>
+              <span class="platform-dot apple">♫</span>
+              <span id="stage-brand" class="brand-name">FourierSound</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Studio Sidebar -->
+      <aside id="studio-controls" class="studio-controls">
+        <div class="ctrl-header">
+          <div class="ctrl-badge">IMAGE &amp; SVG → FOURIER MUSIC ENGINE</div>
+          <h2>SVG / Image to Sound</h2>
+          <p id="source-status">⚽ Cristiano Ronaldo · 132 BPM · A minor</p>
+        </div>
+
+        <!-- Mode Switcher: Solo vs Battle VS vs Fractal Fold vs Ring Escape vs Math Explainer -->
+        <div class="mode-tabs">
+          <button id="tab-solo" class="mode-tab active">🎵 Solo</button>
+          <button id="tab-battle" class="mode-tab">⚔️ Battle VS</button>
+          <button id="tab-fractal" class="mode-tab">🐉 Fractal Fold</button>
+          <button id="tab-rings" class="mode-tab">⭕ Ring Escape</button>
+          <button id="tab-math" class="mode-tab">📐 Math Explainer</button>
+          <button id="tab-cover" class="mode-tab">📈 y = Track Cover</button>
+          <button id="tab-live" class="mode-tab">📡 Interactive Live</button>
+          <button id="tab-excel" class="mode-tab">📊 Excel Art</button>
+          <button id="tab-viral" class="mode-tab">🎬 Viral Lab (10)</button>
+          <button id="tab-originals" class="mode-tab">✨ Pro Series (15)</button>
+          <button id="tab-notely" class="mode-tab">🟦 Bounce Maze</button>
+          <button id="tab-chop" class="mode-tab">🔪 Chop Pixels</button>
+          <button id="tab-arcade" class="mode-tab">🚀 Live Games (10)</button>
+        </div>
+
+        <!-- Viral Lab Panel (10 Original Viral Generators: Windows Icons, Calendar, CSS, Rubik's, Matrix, Pendulum, Marble, String Art, Sorting, Flag War) -->
+        <div id="viral-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">🎬 Viral Lab — 10 Original Generators</div>
+          <select id="viral-mode-select" class="select-input"></select>
+          <label class="ring-upload-btn" for="viral-img-upload">
+            <input id="viral-img-upload" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.svg" hidden />
+            <span id="viral-img-label">🖼️ Upload Image (for Icons / CSS / Rubik's / ASCII / String Art)</span>
+          </label>
+          <div class="fractal-row-2">
+            <input id="viral-title" class="text-input" type="text" value="Morocco" placeholder="Title" />
+            <select id="viral-aspect" class="select-input">
+              <option value="9:16">📱 9:16 (Shorts / TikTok)</option>
+              <option value="16:9">🖥️ 16:9 (YouTube HD)</option>
+            </select>
+          </div>
+          <div class="fractal-row-2">
+            <input id="viral-dur" class="text-input" type="number" min="8" max="45" step="1" value="16" title="Duration (s)" />
+            <button id="btn-viral-apply" class="btn magic" type="button">✨ Generate</button>
+          </div>
+        </div>
+
+        <!-- Live Games Arcade Panel (10 Interactive TikTok Live Game Modes) -->
+        <div id="arcade-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">🚀 Interactive Live Games (10 Modes)</div>
+          <select id="arcade-mode-select" class="select-input"></select>
+          <div class="fractal-row-2">
+            <button id="arcade-btn-toggle" class="btn primary" type="button">▶ Start Game</button>
+            <button id="arcade-btn-demo" class="btn" type="button">🤖 Auto-Chat: OFF</button>
+          </div>
+          <div class="text-music-row">
+            <input id="arcade-tt-user" class="text-input" type="text" placeholder="TikTok @username or Live URL" />
+            <button id="arcade-btn-tt" class="btn primary" type="button">Connect TikTok</button>
+          </div>
+          <div id="arcade-tt-status" class="mini-label" style="margin-bottom:6px;opacity:0.85;">TikTok Live: Offline (test via chat or Connect)</div>
+          <div class="text-music-row">
+            <input id="arcade-chat-input" class="text-input" type="text" placeholder="Type country, name, LEFT, RIGHT, TOPPLE, DROP..." />
+            <button id="arcade-btn-send" class="btn magic" type="button">Send</button>
+          </div>
+          <div class="phrase-chips">
+            <button id="arcade-trig-gift" class="chip-btn" type="button">🎁 +1 Gift</button>
+            <button id="arcade-trig-reset" class="chip-btn" type="button">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- Chop Pixels Panel (@chop.pixels 3D Knife ASMR Subdivision Producer) -->
+        <div id="chop-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">🔪 Chop Pixels Producer (@chop.pixels Style)</div>
+          <div class="fractal-row-2">
+            <label class="ring-upload-btn" for="chop-img-upload" style="flex:1;">
+              <input id="chop-img-upload" type="file" accept="image/*,.png,.jpg,.jpeg,.webp" hidden />
+              <span id="chop-img-label">🖼️ Upload Any Photo (Animal / Star / Flag)</span>
+            </label>
+            <button id="btn-chop-clear-img" class="btn hidden" type="button" title="Clear uploaded photo">✕</button>
+          </div>
+          <div class="fractal-row-2">
+            <select id="chop-preset" class="select-input">
+              <option value="hamster" selected>🐹 Sad Hamster (Viral)</option>
+              <option value="cat">🐱 Cute Orange Cat</option>
+              <option value="morocco">🇲🇦 Morocco Flag</option>
+              <option value="heart">❤️ Neon Heart</option>
+              <option value="sunset">🌅 Sunset</option>
+            </select>
+            <select id="chop-res" class="select-input">
+              <option value="32">32×32 (1,024 px · 62 cuts)</option>
+              <option value="64" selected>64×64 (4,096 px · 126 cuts)</option>
+              <option value="128">128×128 (16,384 px · 254 cuts)</option>
+            </select>
+          </div>
+          <div class="fractal-row-2">
+            <input id="chop-question" class="text-input" type="text" value="CAN YOU GUESS THE ANIMAL?" placeholder="Top Hook Question" />
+            <input id="chop-answer" class="text-input" type="text" value="HAMSTER!" placeholder="Final Reveal Answer" />
+          </div>
+          <div class="fractal-row-2">
+            <select id="chop-board" class="select-input">
+              <option value="maple" selected>🪵 Classic Maple Board</option>
+              <option value="walnut">🖤 Dark Walnut Board</option>
+              <option value="marble">❄️ Studio Marble Board</option>
+            </select>
+            <select id="chop-aspect" class="select-input">
+              <option value="9:16">📱 9:16 (TikTok / Shorts)</option>
+              <option value="16:9">🖥️ 16:9 (YouTube HD)</option>
+            </select>
+          </div>
+          <div class="fractal-row-2">
+            <input id="chop-dur" class="text-input" type="number" min="12" max="48" step="2" value="24" title="Duration (s)" />
+            <button id="btn-chop-apply" class="btn magic" type="button">🔪 Generate Chop Video</button>
+          </div>
+        </div>
+
+        <!-- Notely Sounds Bounce Maze + Song Cover Panel -->
+        <div id="notely-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">🎅🐱 Bounce Maze &amp; Song Cover Studio</div>
+          <div class="country-row">
+            <select id="notely-xmas-select" class="select-input"></select>
+            <button id="btn-notely-xmas-rand" class="btn" type="button" title="Random Christmas Song">🎲 Xmas</button>
+          </div>
+          <label class="ring-upload-btn" for="notely-audio-upload">
+            <input id="notely-audio-upload" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.mp4,.webm" hidden />
+            <span id="notely-audio-label">🎵 Or Upload Any Song (MP3 / WAV / MP4) → Auto Cover</span>
+          </label>
+          <div class="fractal-row-2">
+            <select id="notely-char-style" class="select-input">
+              <option value="christmas_cat" selected>🎅🐱 Christmas Cat (Santa Hat)</option>
+              <option value="cat">🐱 Cute Cat</option>
+              <option value="snowman">☃️ Festive Snowman</option>
+              <option value="classic_blue">🟦 Classic Blue Square</option>
+            </select>
+            <select id="notely-cover-sound" class="select-input">
+              <option value="cat_meow" selected>🐱 Cat Meow Cover</option>
+              <option value="xmas_bells">🎄 Christmas Bells Cover</option>
+              <option value="piano">🎹 Notely Piano Cover</option>
+              <option value="chiptune">👾 8-Bit Arcade Cover</option>
+              <option value="hybrid_meow">🔥 Original + Cat Meow</option>
+              <option value="original">🎵 Original Song Audio</option>
+            </select>
+          </div>
+          <div class="fractal-row-2">
+            <label class="ring-upload-btn" for="notely-wall-upload" style="flex:1;">
+              <input id="notely-wall-upload" type="file" accept="image/*,.png,.jpg,.jpeg,.webp" hidden />
+              <span id="notely-wall-label">🖼️ Custom Wall Texture (Optional)</span>
+            </label>
+            <button id="btn-notely-clear-wall" class="btn hidden" type="button" title="Reset wall texture">✕</button>
+          </div>
+          <div class="fractal-row-2">
+            <select id="notely-wall-style" class="select-input">
+              <option value="painted">🎨 Warm Painted Art (Classic)</option>
+              <option value="marble">🏛️ Dark Gold Marble</option>
+              <option value="cyber">🌌 Cyber Neon Grid</option>
+              <option value="nebula">✨ Galaxy Nebula</option>
+            </select>
+            <select id="notely-trail-style" class="select-input">
+              <option value="rainbow">🌈 Cyan → Pink Trail</option>
+              <option value="gold">✨ Gold Silk Trail</option>
+              <option value="emerald">💚 Emerald Cyber Trail</option>
+            </select>
+          </div>
+          <label class="mini-label">Bounce Density (Note Sensitivity): <strong id="notely-sens-val">55%</strong>
+            <input id="notely-sens" type="range" min="0.2" max="0.95" step="0.05" value="0.55" />
+          </label>
+          <div class="fractal-row-2">
+            <select id="notely-aspect" class="select-input">
+              <option value="9:16">📱 9:16 (TikTok / Shorts)</option>
+              <option value="16:9">🖥️ 16:9 (YouTube HD)</option>
+            </select>
+            <input id="notely-speed" class="text-input" type="number" min="260" max="620" step="20" value="420" title="Square Speed (px/s)" />
+          </div>
+          <div class="fractal-row-2">
+            <button id="btn-notely-seed" class="btn" type="button">🎲 New Maze Path</button>
+            <button id="btn-notely-apply" class="btn magic" type="button">✨ Generate Maze</button>
+          </div>
+        </div>
+
+        <!-- Pro Series Panel (Batch 1/3: 5 Deeply Customizable Viral Series Engines) -->
+        <div id="originals-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">✨ Pro Series — All 15 Customizable Engines</div>
+          <select id="orig-mode-select" class="select-input"></select>
+          <div class="fractal-row-2">
+            <input id="orig-title" class="text-input" type="text" value="Every Bounce Plays The Next Note" placeholder="Episode Title" />
+            <select id="orig-theme" class="select-input">
+              <option value="cyber">🌌 Cyber Neon</option>
+              <option value="gold">✨ Gold Velvet</option>
+              <option value="minimal">🖤 Minimal Studio Ink</option>
+              <option value="emerald">💚 Emerald Matrix</option>
+            </select>
+          </div>
+          <input id="orig-hook" class="text-input" type="text" value="Wait for the final cascade..." placeholder="Hook / Comment-Bait Subtitle" />
+          <div id="orig-custom-controls" class="ring-box" style="padding:8px;margin:4px 0;"></div>
+          <div id="orig-img-wrap" class="fractal-row-2">
+            <label class="ring-upload-btn" for="orig-img-upload" style="flex:1;">
+              <input id="orig-img-upload" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.svg" hidden />
+              <span id="orig-img-label">🖼️ Upload Custom Photo (Sand / Swarm)</span>
+            </label>
+            <button id="btn-orig-clear-img" class="btn hidden" type="button" title="Clear uploaded photo">✕</button>
+          </div>
+          <div class="fractal-row-2">
+            <select id="orig-aspect" class="select-input">
+              <option value="9:16">📱 9:16 (Shorts / TikTok)</option>
+              <option value="16:9">🖥️ 16:9 (YouTube HD)</option>
+            </select>
+            <input id="orig-dur" class="text-input" type="number" min="8" max="45" step="1" value="16" title="Duration (s)" />
+          </div>
+          <div class="fractal-row-2">
+            <button id="btn-orig-rand" class="btn" type="button">🎲 New Episode Seed</button>
+            <button id="btn-orig-apply" class="btn magic" type="button">✨ Generate Episode</button>
+          </div>
+        </div>
+
+        <!-- Excel Pixel Art Panel (Draw Any Image on Excel + Real .xls Export) -->
+        <div id="excel-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">📊 Draw Any Image on Excel</div>
+          <label class="ring-upload-btn" for="excel-img-upload">
+            <input id="excel-img-upload" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.svg" hidden />
+            <span id="excel-img-label">🖼️ Upload Any Image (PNG / JPG / SVG) — or pick preset</span>
+          </label>
+          <div class="phrase-chips">
+            <button class="excel-preset-chip" data-preset="morocco" type="button">🇲🇦 Morocco</button>
+            <button class="excel-preset-chip" data-preset="heart" type="button">❤️ Neon Heart</button>
+            <button class="excel-preset-chip" data-preset="sunset" type="button">🌅 Sunset</button>
+            <button class="excel-preset-chip" data-preset="prism" type="button">🌈 Prism</button>
+          </div>
+          <div class="fractal-row-2">
+            <input id="excel-title" class="text-input" type="text" value="Morocco" placeholder="Workbook name" />
+            <select id="excel-grid" class="select-input">
+              <option value="40">40×40 Cells</option>
+              <option value="56" selected>56×56 Cells (HD)</option>
+              <option value="72">72×72 Cells (Ultra)</option>
+            </select>
+          </div>
+          <div class="fractal-row-2">
+            <select id="excel-style" class="select-input">
+              <option value="spiral">🌀 Spiral from Center</option>
+              <option value="scanline">📏 Top-to-Bottom Scan</option>
+              <option value="color">🎨 Color-by-Color</option>
+            </select>
+            <select id="excel-aspect" class="select-input">
+              <option value="9:16">📱 9:16 (Shorts / TikTok)</option>
+              <option value="16:9">🖥️ 16:9 (YouTube HD)</option>
+            </select>
+          </div>
+          <div class="fractal-row-2">
+            <input id="excel-dur" class="text-input" type="number" min="8" max="45" step="1" value="16" title="Video duration (seconds)" />
+            <button id="btn-excel-apply" class="btn magic" type="button">✨ Update</button>
+          </div>
+          <button id="btn-excel-download" class="btn accent" type="button">⬇ Download Real Excel File (.xls)</button>
+        </div>
+
+        <!-- Interactive Live Panel (Type Your Name -> Music LIVE, built by interactiveLiveUI.js) -->
+        <div id="live-panel" class="ring-box hidden"></div>
+
+        <!-- Track Cover Panel (y = hardtekk / sound.labs8 Style) -->
+        <div id="cover-panel" class="ring-box hidden">
+          <div class="ctrl-section-label">📈 y = Track Cover (Math Audio Decomposition)</div>
+          <label class="ring-upload-btn" for="cover-song-upload">
+            <input id="cover-song-upload" type="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.ogg,.mp4,.webm,.mov,.flac" hidden />
+            <span id="cover-song-label">🎵 Upload Any Song or Video (MP3 / MP4 / WAV — up to 10 min)</span>
+          </label>
+          <div class="ctrl-section-label" style="margin-top:6px;">🌍 National Hymn Generator (Math Sound)</div>
+          <div class="country-row">
+            <select id="cover-anthem-select" class="select-input"></select>
+            <button id="btn-cover-anthem" class="btn magic" type="button">🎺 Hymn</button>
+            <button id="btn-cover-anthem-rand" class="btn" type="button" title="Random Country Anthem">🎲</button>
+          </div>
+          <div class="phrase-chips">
+            <button class="cover-anthem-chip" data-iso="MAR" type="button">🇲🇦 Morocco</button>
+            <button class="cover-anthem-chip" data-iso="FRA" type="button">🇫🇷 France</button>
+            <button class="cover-anthem-chip" data-iso="USA" type="button">🇺🇸 USA</button>
+            <button class="cover-anthem-chip" data-iso="BRA" type="button">🇧🇷 Brazil</button>
+            <button class="cover-anthem-chip" data-iso="JPN" type="button">🇯🇵 Japan</button>
+            <button class="cover-anthem-chip" data-iso="DZA" type="button">🇩🇿 Algeria</button>
+          </div>
+          <div class="fractal-row-2">
+            <input id="cover-name" class="text-input" type="text" value="hardtekk" placeholder="Track name (y = ...)" />
+            <input id="cover-brand" class="text-input" type="text" value="sound.labs8" placeholder="Watermark" />
+          </div>
+          <input id="cover-subtitle" class="text-input" type="text" value="a full track built around one function" placeholder="Subtitle" />
+          <div class="fractal-row-2">
+            <select id="cover-audio-mode" class="select-input">
+              <option value="math_cover" selected>🎹 Pure Math Cover (32-Partial Fourier)</option>
+              <option value="original">🔊 Original Track Audio</option>
+            </select>
+            <input id="cover-phrase" class="text-input" type="number" min="2" max="16" step="0.1" value="3.2" title="Seconds per left-to-right graph sweep (auto-synced to BPM)" />
+          </div>
+          <div class="fractal-row-2">
+            <select id="cover-aspect" class="select-input">
+              <option value="16:9">🖥️ 16:9 (4K/HD)</option>
+              <option value="9:16">📱 9:16 (Shorts)</option>
+            </select>
+            <select id="cover-theme" class="select-input">
+              <option value="paper">📄 Light Paper</option>
+              <option value="dark">🌌 Dark Mode</option>
+            </select>
+          </div>
+          <button id="btn-cover-apply" class="btn magic" type="button">✨ Update y = Track Cover</button>
+        </div>
+
+        <!-- Math Explainer Panel (3B1B / Manim-Style Animated Calculus & Equations) -->
+        <div id="math-panel" class="math-box hidden">
+          <div class="ctrl-section-label">📐 Math Explainer Video (Manim Style)</div>
+          <div id="math-preset-row" class="phrase-chips"></div>
+          <div class="fractal-row-2">
+            <input id="math-title" class="text-input" type="text" value="Net Change Theorem" placeholder="Video Title" />
+            <input id="math-expr" class="text-input" type="text" value="2*t - 2" placeholder="f(x) e.g. x**2, sin(x)" />
+          </div>
+          <div class="ring-grid-3">
+            <label class="mini-label">x_min
+              <input id="math-xmin" class="text-input" type="number" step="any" value="0" />
+            </label>
+            <label class="mini-label">x_max
+              <input id="math-xmax" class="text-input" type="number" step="any" value="3" />
+            </label>
+            <label class="mini-label">Duration (s)
+              <input id="math-dur" class="text-input" type="number" min="4" max="30" step="1" value="12" />
+            </label>
+          </div>
+          <div class="fractal-row-2">
+            <select id="math-aspect" class="select-input">
+              <option value="16:9">🖥️ 16:9 (1920×1080 YouTube)</option>
+              <option value="9:16">📱 9:16 (1080×1920 Shorts)</option>
+            </select>
+            <select id="math-theme" class="select-input">
+              <option value="lavender">💜 Lavender (3B1B)</option>
+              <option value="cyan">🩵 Cyan</option>
+              <option value="emerald">💚 Emerald</option>
+              <option value="amber">💛 Amber</option>
+            </select>
+          </div>
+          <div class="fractal-row">
+            <label class="mini-label">Step-by-Step LaTeX (one per line, ! to highlight):</label>
+            <textarea id="math-steps" class="math-steps-input" rows="5"></textarea>
+          </div>
+          <button id="btn-math-apply" class="btn magic" type="button">✨ Update Math Explainer</button>
+        </div>
+
+        <!-- Ring Escape Panel (built by src/ringEscapeUI.js) -->
+        <div id="ring-panel" class="ring-box hidden"></div>
+
+        <!-- Fractal Paper-Folding Panel (57 Viral Fractals) -->
+        <div id="fractal-panel" class="fractal-box hidden">
+          <div class="ctrl-section-label">🐉 Fractal Gallery (57 Seamless Loops)</div>
+          <div class="country-row">
+            <select id="select-fractal" class="select-input"></select>
+            <button id="btn-random-fractal" class="btn">🎲 Random</button>
+          </div>
+          <div class="fractal-row">
+            <label class="mini-label">Max Folds: <strong id="label-folds">13</strong></label>
+            <input id="range-folds" type="range" min="6" max="15" step="1" value="13" />
+          </div>
+          <div class="fractal-row-2">
+            <select id="select-fractal-theme" class="select-input">
+              <option value="paper">📜 Cream Paper (Viral Style)</option>
+              <option value="neon">🌌 Dark Neon</option>
+            </select>
+            <input id="input-part-badge" class="text-input" type="text" value="PART 2" placeholder="Badge (PART 2)" />
+          </div>
+          <div class="phrase-chips">
+            <button class="fractal-jump" data-phase="intro">Intro</button>
+            <button class="fractal-jump" data-phase="fold3">Fold 3</button>
+            <button class="fractal-jump" data-phase="fold9">Fold 9</button>
+            <button class="fractal-jump" data-phase="reveal">4 Dragons 🏆</button>
+            <button class="fractal-jump" data-phase="unfold">Unfold Loop</button>
+          </div>
+        </div>
+
+        <!-- Battle VS Panel (Celebrities & Countries) -->
+        <div id="battle-panel" class="battle-box hidden">
+          <div class="ctrl-section-label">⚔️ Battle: Celebrities &amp; Countries VS</div>
+          <div class="battle-selects">
+            <select id="select-battle-a" class="select-input"></select>
+            <span class="vs-mini">VS</span>
+            <select id="select-battle-b" class="select-input"></select>
+          </div>
+          <div class="battle-actions">
+            <button id="btn-start-battle" class="btn magic">⚔️ Start Battle</button>
+            <button id="btn-random-battle" class="btn">🎲 Random VS</button>
+          </div>
+          <div class="phrase-chips">
+            <button class="battle-chip" data-a="person:cristiano_ronaldo" data-b="person:lionel_messi">⚽ CR7 vs 🐐 Messi</button>
+            <button class="battle-chip" data-a="person:albert_einstein" data-b="person:nikola_tesla">🧠 Einstein vs ⚡ Tesla</button>
+            <button class="battle-chip" data-a="person:achraf_hakimi" data-b="person:kylian_mbappe">🇲🇦 Hakimi vs ⚡ Mbappé</button>
+            <button class="battle-chip" data-a="country:MAR" data-b="country:FRA">🇲🇦 MAR vs 🇫🇷 FRA</button>
+            <button class="battle-chip" data-a="country:BRA" data-b="country:ARG">🇧🇷 BRA vs 🇦🇷 ARG</button>
+          </div>
+        </div>
+
+        <div id="solo-panels" class="solo-panels">
+        <!-- Words & Sentences -> Math Music -->
+        <div class="text-music-box">
+          <div class="ctrl-section-label">🔤 Words &amp; Sentences → Math Music</div>
+          <div class="text-music-row">
+            <input id="input-phrase" class="text-input" type="text" maxlength="36" placeholder='Type a word or sentence (e.g. "I LOVE YOU")' />
+            <button id="btn-text-music" class="btn magic">Make Music</button>
+          </div>
+          <div class="phrase-chips">
+            <button class="chip-btn" data-phrase="SIUUU">SIUUU</button>
+            <button class="chip-btn" data-phrase="I LOVE YOU">I LOVE YOU</button>
+            <button class="chip-btn" data-phrase="HELLO WORLD">HELLO WORLD</button>
+            <button class="chip-btn" data-phrase="SUBSCRIBE">SUBSCRIBE</button>
+          </div>
+        </div>
+
+        <!-- Drag & Drop SVG or PNG/JPG Upload -->
+        <label id="drop-zone" class="drop-zone" for="image-upload">
+          <input id="image-upload" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" hidden />
+          <div class="drop-icon">🖼️</div>
+          <div class="drop-text">
+            <strong>Drop any SVG, PNG or JPG here</strong>
+            <span>Auto Contour → Fourier Epicycles → Sound &amp; Music</span>
+          </div>
+        </label>
+
+        <!-- Built-in Iconic Silhouettes -->
+        <div>
+          <div class="ctrl-section-label">Built-in Silhouettes &amp; Portraits</div>
+          <div id="preset-buttons" class="preset-buttons"></div>
+        </div>
+
+        <!-- World Countries SVG Maps -->
+        <div class="country-box">
+          <div class="ctrl-section-label">🌍 All World Countries (SVG Maps)</div>
+          <input id="input-country-search" class="text-input" type="text" placeholder="Search country (Morocco, Japan, France...)" />
+          <div class="country-row">
+            <select id="select-country" class="select-input"></select>
+            <button id="btn-random-country" class="btn">🎲 Random</button>
+          </div>
+          <div class="phrase-chips">
+            <button class="country-chip" data-iso="MAR">🇲🇦 Morocco</button>
+            <button class="country-chip" data-iso="FRA">🇫🇷 France</button>
+            <button class="country-chip" data-iso="JPN">🇯🇵 Japan</button>
+            <button class="country-chip" data-iso="BRA">🇧🇷 Brazil</button>
+            <button class="country-chip" data-iso="USA">🇺🇸 USA</button>
+          </div>
+        </div>
+        </div><!-- /solo-panels -->
+
+        <!-- Transport & Global Smoothness Pace -->
+        <div class="ctrl-transport">
+          <button id="btn-play" class="btn primary">▶ Play</button>
+          <button id="btn-restart" class="btn">↺</button>
+          <select id="select-pace" class="select-input" style="width:auto;padding:6px 8px;" title="Animation Speed / Duration (no time limit)">
+            <option value="0.45">🐢 0.45× Ultra-Smooth</option>
+            <option value="0.75" selected>✨ 0.75× Smooth</option>
+            <option value="1">▶ 1.0× Normal</option>
+            <option value="1.4">⚡ 1.4× Fast</option>
+          </select>
+          <span id="time-display" class="time-display">00.00 / 48.00s</span>
+        </div>
+
+        <input id="scrubber" type="range" min="0" max="32.59" step="0.01" value="0" />
+
+        <!-- Jump to Function -->
+        <div>
+          <div class="ctrl-section-label">Jump to Layer (1–8)</div>
+          <div id="section-buttons" class="section-buttons"></div>
+        </div>
+
+        <!-- Live Text & Branding -->
+        <div class="meta-editor">
+          <div class="ctrl-section-label">Video Title &amp; Brand</div>
+          <input id="input-title-1" class="text-input" type="text" placeholder="Title line 1" />
+          <input id="input-title-2" class="text-input" type="text" placeholder="Title line 2" />
+          <input id="input-brand" class="text-input" type="text" placeholder="Channel name" />
+        </div>
+
+        <!-- 1-Click YouTube MP4 & Audio Exports -->
+        <div class="ctrl-actions">
+          <div class="mp4-box">
+            <div class="ctrl-section-label">🎬 Export for YouTube Shorts (1080×1920)</div>
+            <div class="mp4-row">
+              <select id="select-fps" class="select-input">
+                <option value="60">60 fps (YouTube HD)</option>
+                <option value="30">30 fps (2× Faster)</option>
+              </select>
+              <button id="btn-export-mp4" class="btn yt-red">⬇ Download MP4</button>
+            </div>
+            <div id="mp4-progress-wrap" class="mp4-progress-wrap hidden">
+              <div class="mp4-bar-bg">
+                <div id="mp4-bar-fill" class="mp4-bar-fill"></div>
+              </div>
+              <div id="mp4-status-text" class="mp4-status-text">Starting...</div>
+            </div>
+          </div>
+          <button id="btn-download-wav" class="btn accent">⬇ Download Pure Image Audio (.WAV)</button>
+          <button id="btn-copy-yt" class="btn subtle">📋 Copy YouTube Title &amp; Description</button>
+        </div>
+      </aside>
+    </div>
+
+    <script src="/countries.js"></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Live Music Studio — TikTok &amp; YouTube Live (9:16)</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <main class="stage-area">
+        <div id="stage-wrapper" class="stage-wrapper">
+          <canvas id="live-canvas" width="1080" height="1920"></canvas>
+        </div>
+      </main>
+
+      <aside id="studio-controls" class="studio-controls">
+        <div class="ctrl-header">
+          <div class="ctrl-badge">STANDALONE INTERACTIVE LIVE ENGINE</div>
+          <h1>Type Your Name → Music</h1>
+          <p id="live-header-sub">9:16 OBS &amp; TikTok LIVE Studio Ready · EN / FR / AR</p>
+        </div>
+
+        <div id="live-panel" class="live-panel"></div>
+
+        <div class="obs-tip">
+          💡 <strong>OBS / TikTok LIVE Studio tip:</strong> Click <strong>📺 OBS Stage</strong> (press <code>Esc</code> to exit) or add <code>http://127.0.0.1:5179/?obs=1</code> as a Browser Source (1080×1920).
+        </div>
+      </aside>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

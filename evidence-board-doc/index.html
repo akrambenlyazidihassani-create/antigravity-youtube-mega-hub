@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Evidence Board Documentary — The Four-Minute Mile</title>
+  <style>
+    @font-face {
+      font-family: 'JetBrainsMono';
+      src: url('./fonts/JetBrainsMono.ttf') format('truetype');
+      font-weight: 600;
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #0d0c0b;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    canvas {
+      display: block;
+      width: 1920px; height: 1080px;
+      background: #142422;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="screen" width="1920" height="1080"></canvas>
+  <script>
+    // Deterministic seeded PRNG (mulberry32)
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeInOutSine = (t) => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+    const easeInOutCubic = (t) => {
+      const x = clamp(t, 0, 1);
+      return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    };
+    const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+    // Exact colour tokens from GEMINI_NEON_SKILL.md
+    const C = {
+      board: '#1f3634',
+      boardLight: '#2c4a47',
+      boardDark: '#142422',
+      mapLine: '#5f8a86',
+      mapLabel: '#8fb3ae',
+      paper: '#ebe4d0',
+      paperShadow: '#c9bfa5',
+      ink: '#1d1b18',
+      red: '#c8202a',
+      tagBg: 'rgba(14, 20, 19, 0.90)',
+      tagText: '#e9e6dc',
+      titleWhite: '#f2eee3',
+      intertitleBg: '#0d0c0b',
+    };
+
+    const SERIF = 'Georgia, "Times New Roman", serif';
+    const MONO = '"JetBrainsMono", "Courier New", monospace';
+
+    const W = 1920, H = 1080;
+    const BW = 4800, BH = 2700; // One continuous virtual evidence board
+    const FPS = 30;
+    const DURATION = 20.0;
+    const TOTAL_FRAMES = Math.round(DURATION * FPS);
+
+    // Pre-render the static textured board + faded Oxford topographic/track map once
+    const boardCanvas = document.createElement('canvas');
+    boardCanvas.width = BW; boardCanvas.height = BH;
+    const bctx = boardCanvas.getContext('2d');
+
+    function buildBoardBackground() {
+      const rng = mulberry32(19540506);
+      bctx.fillStyle = C.board;
+      bctx.fillRect(0, 0, BW, BH);
+
+      // Soft cloudy teal mottles
+      for (let i = 0; i < 420; i++) {
+        const x = rng() * BW, y = rng() * BH;
+        const r = 120 + rng() * 380;
+        const g = bctx.createRadialGradient(x, y, 0, x, y, r);
+        const col = rng() > 0.45 ? 'rgba(44, 74, 71, 0.16)' : 'rgba(20, 36, 34, 0.22)';
+        g.addColorStop(0, col);
+        g.addColorStop(1, 'rgba(31, 54, 52, 0)');
+        bctx.fillStyle = g;
+        bctx.beginPath(); bctx.arc(x, y, r, 0, Math.PI * 2); bctx.fill();
+      }
+
+      // Faded Oxford / Thames / Iffley Road map in the center of the board
+      const mx = 1050, my = 320, mw = 2700, mh = 1750;
+      bctx.save();
+      bctx.fillStyle = 'rgba(42, 72, 69, 0.34)';
+      bctx.fillRect(mx, my, mw, mh);
+      bctx.strokeStyle = 'rgba(95, 138, 134, 0.35)';
+      bctx.lineWidth = 3;
+      bctx.strokeRect(mx, my, mw, mh);
+
+      // Map grid & topographic contours
+      bctx.strokeStyle = 'rgba(95, 138, 134, 0.22)';
+      bctx.lineWidth = 2;
+      for (let x = mx + 220; x < mx + mw; x += 220) {
+        bctx.beginPath(); bctx.moveTo(x, my); bctx.lineTo(x, my + mh); bctx.stroke();
+      }
+      for (let y = my + 220; y < my + mh; y += 220) {
+        bctx.beginPath(); bctx.moveTo(mx, y); bctx.lineTo(mx + mw, y); bctx.stroke();
+      }
+
+      // River Thames winding line
+      bctx.strokeStyle = 'rgba(95, 138, 134, 0.52)';
+      bctx.lineWidth = 10;
+      bctx.beginPath();
+      bctx.moveTo(mx + 260, my + 120);
+      bctx.bezierCurveTo(mx + 820, my + 420, mx + 920, my + 980, mx + 1220, my + 1150);
+      bctx.bezierCurveTo(mx + 1580, my + 1350, mx + 1840, my + 1520, mx + 2450, my + 1680);
+      bctx.stroke();
+
+      // Secondary roads & oval running track schematic at Iffley Road
+      bctx.strokeStyle = 'rgba(95, 138, 134, 0.42)';
+      bctx.lineWidth = 3.5;
+      for (let i = 0; i < 18; i++) {
+        bctx.beginPath();
+        let px = mx + rng() * mw, py = my + rng() * mh;
+        bctx.moveTo(px, py);
+        for (let s = 0; s < 5; s++) {
+          px += (rng() - 0.5) * 420;
+          py += (rng() - 0.5) * 320;
+          bctx.lineTo(clamp(px, mx, mx + mw), clamp(py, my, my + mh));
+        }
+        bctx.stroke();
+      }
+
+      // Oval Iffley Road Track contour at (2400, 1180)
+      bctx.strokeStyle = 'rgba(143, 179, 174, 0.55)';
+      bctx.lineWidth = 5;
+      for (const dr of [0, 18]) {
+        bctx.beginPath();
+        bctx.roundRect(2240 - dr, 1110 - dr, 320 + dr * 2, 140 + dr * 2, 70 + dr);
+        bctx.stroke();
+      }
+
+      // Faded condensed uppercase map place labels
+      bctx.fillStyle = 'rgba(143, 179, 174, 0.48)';
+      bctx.font = `700 34px ${MONO}`;
+      bctx.fillText('OXFORD UNIVERSITY', 1520, 740);
+      bctx.fillText('RIVER THAMES', 1420, 1360);
+      bctx.fillText('IFFLEY ROAD TRACK', 2190, 1075);
+      bctx.fillText('LONDON ROAD', 2840, 860);
+      bctx.fillText('ST. MARY\'S HOSPITAL', 2920, 1520);
+      bctx.restore();
+    }
+
+    // Archival monochrome photo illustrations (original artwork, no identifiable faces)
+    function makeArchivalCard(kind) {
+      const cw = 760, ch = 540, pad = 28;
+      const c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      const ctx = c.getContext('2d');
+
+      // Cream paper border
+      ctx.fillStyle = C.paper;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Subtle paper edge darkening
+      const eg = ctx.createRadialGradient(cw / 2, ch / 2, cw * 0.25, cw / 2, ch / 2, cw * 0.65);
+      eg.addColorStop(0, 'rgba(0,0,0,0)');
+      eg.addColorStop(1, 'rgba(140, 125, 96, 0.28)');
+      ctx.fillStyle = eg;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const ix = pad, iy = pad, iw = cw - pad * 2, ih = ch - pad * 2;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(ix, iy, iw, ih); ctx.clip();
+
+      if (kind === 'stopwatch') {
+        // Dark archival night-rain track + iconic vintage stopwatch reading 3:59.4
+        const bg = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+        bg.addColorStop(0, '#181816'); bg.addColorStop(1, '#2b2924');
+        ctx.fillStyle = bg; ctx.fillRect(ix, iy, iw, ih);
+
+        // Stadium floodlight glow
+        const fg = ctx.createRadialGradient(ix + iw * 0.5, iy + ih * 0.48, 20, ix + iw * 0.5, iy + ih * 0.48, 260);
+        fg.addColorStop(0, 'rgba(235, 228, 208, 0.35)');
+        fg.addColorStop(1, 'rgba(24, 24, 22, 0)');
+        ctx.fillStyle = fg; ctx.fillRect(ix, iy, iw, ih);
+
+        // Stopwatch body
+        const cx = ix + iw * 0.5, cy = iy + ih * 0.52, r = 168;
+        ctx.strokeStyle = '#d9d2be'; ctx.lineWidth = 14;
+        ctx.fillStyle = '#ede7d5';
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Top crown button
+        ctx.fillStyle = '#c8c0aa';
+        ctx.fillRect(cx - 22, cy - r - 38, 44, 32);
+        ctx.strokeStyle = '#d9d2be'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.arc(cx, cy - r - 48, 24, 0, Math.PI * 2); ctx.stroke();
+
+        // Tick marks
+        ctx.strokeStyle = '#1d1b18';
+        for (let i = 0; i < 60; i++) {
+          const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+          const r0 = i % 5 === 0 ? r - 28 : r - 15;
+          ctx.lineWidth = i % 5 === 0 ? 4 : 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+          ctx.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6));
+          ctx.stroke();
+        }
+
+        // Big archival readout "3:59.4"
+        ctx.fillStyle = '#1d1b18';
+        ctx.font = `700 66px ${MONO}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('3:59.4', cx, cy + 4);
+        ctx.font = `700 22px ${MONO}`;
+        ctx.fillStyle = '#4f4a40';
+        ctx.fillText('OFFICIAL TIME · IFFLEY RD', cx, cy + 72);
+
+        // Stopwatch hand frozen just shy of 12 o'clock!
+        const ha = -Math.PI / 2 - 0.08;
+        ctx.strokeStyle = C.red; ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 28);
+        ctx.lineTo(cx + Math.cos(ha) * (r - 22), cy + Math.sin(ha) * (r - 22));
+        ctx.stroke();
+      } else {
+        // Archival rain-soaked track perspective with lone runner silhouette breaking finish tape
+        const bg = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+        bg.addColorStop(0, '#2a2925'); bg.addColorStop(0.55, '#545147'); bg.addColorStop(1, '#1a1916');
+        ctx.fillStyle = bg; ctx.fillRect(ix, iy, iw, ih);
+
+        // Perspective cinder track lanes
+        ctx.strokeStyle = 'rgba(235, 228, 208, 0.35)';
+        ctx.lineWidth = 3;
+        const vx = ix + iw * 0.5, vy = iy + ih * 0.44;
+        for (const dx of [-340, -180, -40, 100, 260, 420]) {
+          ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx + dx, iy + ih); ctx.stroke();
+        }
+
+        // Finish line tape snapping
+        ctx.strokeStyle = '#f2eee3'; ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(ix + 120, iy + ih * 0.66);
+        ctx.lineTo(ix + iw * 0.48, iy + ih * 0.64);
+        ctx.moveTo(ix + iw * 0.53, iy + ih * 0.64);
+        ctx.lineTo(ix + iw - 120, iy + ih * 0.66);
+        ctx.stroke();
+
+        // Minimal runner silhouette breaking tape
+        ctx.fillStyle = '#11100e';
+        const rx = ix + iw * 0.5, ry = iy + ih * 0.56;
+        ctx.beginPath(); ctx.arc(rx + 12, ry - 52, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(rx - 14, ry - 30); ctx.lineTo(rx + 22, ry - 26);
+        ctx.lineTo(rx + 10, ry + 36); ctx.lineTo(rx - 22, ry + 32);
+        ctx.closePath(); ctx.fill();
+        // Stride legs
+        ctx.strokeStyle = '#11100e'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(rx, ry + 30); ctx.lineTo(rx + 42, ry + 95);
+        ctx.moveTo(rx - 12, ry + 30); ctx.lineTo(rx - 48, ry + 88);
+        ctx.stroke();
+      }
+
+      // Archival scratches & grain
+      const rng = mulberry32(kind === 'stopwatch' ? 111 : 222);
+      ctx.strokeStyle = 'rgba(242, 238, 227, 0.14)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        const sx = ix + rng() * iw;
+        ctx.beginPath(); ctx.moveTo(sx, iy); ctx.lineTo(sx + (rng() - 0.5) * 8, iy + ih); ctx.stroke();
+      }
+      ctx.restore();
+      return c;
+    }
+
+    buildBoardBackground();
+    const photoStopwatch = makeArchivalCard('stopwatch');
+    const photoTrack = makeArchivalCard('track');
+
+    // Fixed board layout coordinates (used for both close-ups AND final NETWORK_REVEAL!)
+    const ITEMS = {
+      pinTrack: { x: 2400, y: 1180 },
+      pinLondon: { x: 2980, y: 1500 },
+      memo: { x: 3280, y: 1960, w: 860, h: 560, rot: -0.025 },
+      photo1: { x: 1380, y: 1860, w: 760, h: 540, rot: -0.045 },
+      photo2: { x: 3680, y: 920, w: 760, h: 540, rot: 0.038 },
+    };
+
+    // Helper drawing routines on the board coordinate space
+    function drawPin(ctx, x, y, scale = 1) {
+      if (scale <= 0.01) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+      ctx.fillStyle = C.red;
+      ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = '#6e0d14'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath(); ctx.arc(-4, -4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawString(ctx, p0, p1, progress, dashed = false) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0.001) return;
+      const mx = (p0.x + p1.x) / 2;
+      const my = (p0.y + p1.y) / 2 + Math.hypot(p1.x - p0.x, p1.y - p0.y) * 0.025;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200, 32, 42, 0.88)';
+      ctx.lineWidth = dashed ? 6 : 4.5;
+      ctx.lineCap = 'round';
+      if (dashed) ctx.setLineDash([22, 14]);
+      ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 6;
+      ctx.beginPath();
+      const steps = 28;
+      const maxI = Math.ceil(steps * p);
+      for (let i = 0; i <= maxI; i++) {
+        const u = Math.min(p, i / steps);
+        const mt = 1 - u;
+        const x = mt * mt * p0.x + 2 * mt * u * mx + u * u * p1.x;
+        const y = mt * mt * p0.y + 2 * mt * u * my + u * u * p1.y;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawWobbleCircle(ctx, cx, cy, rx, ry, progress, seed = 7) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0.001) return;
+      const rng = mulberry32(seed);
+      const totalRad = Math.PI * 2 * 1.04; // 374° overshoot!
+      const segs = 48;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200, 32, 42, 0.92)';
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= segs; i++) {
+        const frac = i / segs;
+        if (frac > p) break;
+        const a = frac * totalRad - Math.PI * 0.25;
+        const wob = 1 + (rng() - 0.5) * 0.06;
+        const x = cx + Math.cos(a) * rx * wob;
+        const y = cy + Math.sin(a) * ry * wob;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawNameTag(ctx, x, y, text, anchorX, anchorY, progress, time) {
+      const p = clamp(progress, 0, 1);
+      if (p <= 0.001) return;
+      const chars = Math.min(text.length, Math.floor(p * text.length));
+      const blink = p < 1 || (Math.floor(time * 4) % 2 === 0 && p < 1.3);
+      const shown = text.slice(0, chars) + (p < 1 ? '_' : '');
+
+      ctx.save();
+      // Thin red leader line
+      ctx.strokeStyle = C.red; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(anchorX, anchorY); ctx.lineTo(x, y + 26); ctx.stroke();
+
+      ctx.font = `600 32px ${MONO}`;
+      const tw = ctx.measureText(text + '_').width;
+      const bw = tw + 44, bh = 58;
+      ctx.fillStyle = C.tagBg;
+      ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+      ctx.fillRect(x - bw / 2, y - bh / 2, bw, bh);
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = C.tagText;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(shown, x - bw / 2 + 22, y + 1);
+      ctx.restore();
+    }
+
+    function drawMemoCard(ctx, m, time) {
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(m.rot);
+      ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 32; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 18;
+      ctx.fillStyle = C.paper;
+      ctx.fillRect(-m.w / 2, -m.h / 2, m.w, m.h);
+      ctx.shadowColor = 'transparent';
+
+      // Faint ruled index-card lines
+      ctx.strokeStyle = '#d6ccb2'; ctx.lineWidth = 2;
+      for (let ly = -m.h / 2 + 54; ly < m.h / 2 - 20; ly += 42) {
+        ctx.beginPath(); ctx.moveTo(-m.w / 2 + 20, ly); ctx.lineTo(m.w / 2 - 20, ly); ctx.stroke();
+      }
+
+      // Header + typed mono lines
+      ctx.fillStyle = C.ink;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.font = `700 34px ${MONO}`;
+      ctx.fillText('MEDICAL CONSENSUS // 1953', -m.w / 2 + 44, -m.h / 2 + 78);
+      ctx.font = `600 26px ${MONO}`;
+      ctx.fillStyle = '#4a453b';
+      ctx.fillText('PHYSIOLOGY REPORT · MILE BARRIER', -m.w / 2 + 44, -m.h / 2 + 120);
+
+      const lines = [
+        '> TARGET BARRIER:  4:00.0 MILE',
+        '> DOCTORS WARN:    HEART FAILURE',
+        '> OFFICIAL VERDICT:',
+        '  PHYSICALLY IMPOSSIBLE FOR HUMANS',
+      ];
+      ctx.fillStyle = C.ink;
+      ctx.font = `600 30px ${MONO}`;
+      const typeStart = 6.2;
+      const charsTotal = Math.max(0, Math.floor((time - typeStart) * 55));
+      let used = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const take = clamp(charsTotal - used, 0, ln.length);
+        used += ln.length;
+        ctx.fillText(ln.slice(0, take), -m.w / 2 + 44, -m.h / 2 + 206 + i * 68);
+      }
+
+      // Red wobble circle around "4:00.0" at t=7.2s
+      const circP = clamp((time - 7.2) / 0.45, 0, 1);
+      drawWobbleCircle(ctx, -m.w / 2 + 445, -m.h / 2 + 195, 118, 32, circP, 19);
+
+      // Red underline snapping onto "PHYSICALLY IMPOSSIBLE" at t=8.1s
+      const ulP = clamp((time - 8.1) / 0.28, 0, 1);
+      if (ulP > 0) {
+        ctx.strokeStyle = C.red; ctx.lineWidth = 6.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-m.w / 2 + 76, -m.h / 2 + 426);
+        ctx.lineTo(-m.w / 2 + 76 + 575 * ulP, -m.h / 2 + 422);
+        ctx.stroke();
+      }
+
+      // Distressed red rubber STAMP "SHATTERED" slamming at t=9.15s!
+      if (time >= 9.15) {
+        const st = clamp((time - 9.15) / 0.18, 0, 1);
+        const sc = st < 0.7 ? lerp(1.65, 0.95, st / 0.7) : lerp(0.95, 1.0, (st - 0.7) / 0.3);
+        ctx.save();
+        ctx.translate(155, 150);
+        ctx.rotate(-0.19);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = clamp(st * 1.4, 0, 0.88);
+        ctx.strokeStyle = C.red; ctx.lineWidth = 8;
+        ctx.strokeRect(-220, -56, 440, 112);
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-208, -44, 416, 88);
+        ctx.fillStyle = C.red;
+        ctx.font = `700 66px ${SERIF}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('SHATTERED', 0, 4);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function drawDroppedPhoto(ctx, img, item, dropAt, time, chartAt = null) {
+      if (time < dropAt) return;
+      const dt = clamp((time - dropAt) / 0.35, 0, 1);
+      const e = easeOutCubic(dt);
+      const sc = lerp(1.12, 1.0, e);
+      const dy = lerp(-36, 0, e);
+      ctx.save();
+      ctx.globalAlpha = e;
+      ctx.translate(item.x, item.y + dy);
+      ctx.rotate(item.rot);
+      ctx.scale(sc, sc);
+      ctx.shadowColor = 'rgba(0,0,0,0.58)';
+      ctx.shadowBlur = lerp(36, 22, e);
+      ctx.shadowOffsetX = 10; ctx.shadowOffsetY = lerp(28, 16, e);
+      ctx.drawImage(img, -item.w / 2, -item.h / 2);
+      ctx.shadowColor = 'transparent';
+
+      // Optional monochrome hand-drawn white data chart overlay (refs/17)
+      if (chartAt !== null && time >= chartAt) {
+        const cp = clamp((time - chartAt) / 1.1, 0, 1);
+        ctx.strokeStyle = 'rgba(242, 238, 227, 0.92)';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        const pts = [
+          [-290, 175], [-160, 170], [-40, 155], [70, 95], [180, -10], [295, -165],
+        ];
+        ctx.beginPath();
+        const segTotal = pts.length - 1;
+        const pos = cp * segTotal;
+        for (let i = 0; i < pts.length; i++) {
+          if (i === 0) { ctx.moveTo(pts[0][0], pts[0][1]); continue; }
+          if (pos >= i) ctx.lineTo(pts[i][0], pts[i][1]);
+          else if (pos > i - 1) {
+            const f = pos - (i - 1);
+            ctx.lineTo(lerp(pts[i - 1][0], pts[i][0], f), lerp(pts[i - 1][1], pts[i][1], f));
+          }
+        }
+        ctx.stroke();
+
+        if (cp > 0.65) {
+          ctx.fillStyle = C.titleWhite;
+          ctx.font = `700 34px ${MONO}`;
+          ctx.textAlign = 'right';
+          ctx.fillText('1,700+ RUNNERS', 295, -182);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Virtual camera keyframes on the 4800x2700 board (camera NEVER stops!)
+    function getCameraState(t) {
+      const kf = [
+        { t: 0.0, x: 2400, y: 1220, zoom: 1.05, rot: 0.0 },
+        { t: 2.8, x: 2400, y: 1180, zoom: 1.18, rot: -0.008 },
+        { t: 5.8, x: 2560, y: 1260, zoom: 1.48, rot: 0.006 },
+        { t: 6.2, x: 3280, y: 1960, zoom: 1.45, rot: -0.010 }, // whip-pan to memo!
+        { t: 10.3, x: 3280, y: 1960, zoom: 1.62, rot: -0.004 },
+        { t: 10.8, x: 1380, y: 1860, zoom: 1.48, rot: -0.012 }, // glide along red string to photo1
+        { t: 12.6, x: 1380, y: 1840, zoom: 1.60, rot: -0.004 },
+        { t: 13.1, x: 3680, y: 920, zoom: 1.46, rot: 0.010 },  // whip to photo2 + chart
+        { t: 14.5, x: 3680, y: 920, zoom: 1.56, rot: 0.004 },
+        { t: 16.8, x: 2520, y: 1380, zoom: 0.56, rot: 0.0 },   // NETWORK_REVEAL full board!
+        { t: 20.0, x: 2520, y: 1380, zoom: 0.52, rot: 0.0 },
+      ];
+      let a = kf[0], b = kf[kf.length - 1];
+      for (let i = 0; i < kf.length - 1; i++) {
+        if (t >= kf[i].t && t <= kf[i + 1].t) { a = kf[i]; b = kf[i + 1]; break; }
+      }
+      const span = Math.max(0.001, b.t - a.t);
+      const u = clamp((t - a.t) / span, 0, 1);
+      const e = span <= 0.6 ? easeInOutCubic(u) : easeInOutSine(u);
+
+      // 2-frame camera shake on STAMP slam at t=9.15s
+      let sx = 0, sy = 0;
+      if (t >= 9.15 && t < 9.30) {
+        const m = (1 - (t - 9.15) / 0.15) * 14;
+        sx = Math.sin(t * 210) * m;
+        sy = Math.cos(t * 170) * m;
+      }
+
+      return {
+        x: lerp(a.x, b.x, e) + sx,
+        y: lerp(a.y, b.y, e) + sy,
+        zoom: lerp(a.zoom, b.zoom, e),
+        rot: lerp(a.rot, b.rot, e),
+      };
+    }
+
+    const screen = document.getElementById('screen');
+    const ctx = screen.getContext('2d');
+
+    function renderFrame(fi) {
+      const frame = clamp(Math.round(fi), 0, TOTAL_FRAMES - 1);
+      const t = frame / FPS;
+      const cam = getCameraState(t);
+
+      ctx.save();
+      ctx.fillStyle = C.boardDark;
+      ctx.fillRect(0, 0, W, H);
+
+      // Transform into continuous Evidence Board world space
+      ctx.translate(W / 2, H / 2);
+      ctx.rotate(cam.rot);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      // 1. Base textured board + faded Oxford map
+      ctx.drawImage(boardCanvas, 0, 0);
+
+      // 2. Red strings connecting items (appear progressively!)
+      drawString(ctx, ITEMS.pinTrack, ITEMS.pinLondon, (t - 3.9) / 0.7, true);
+      drawString(ctx, ITEMS.pinTrack, { x: ITEMS.memo.x - 350, y: ITEMS.memo.y - 240 }, (t - 5.9) / 0.5, false);
+      drawString(ctx, { x: ITEMS.memo.x - 410, y: ITEMS.memo.y + 40 }, { x: ITEMS.photo1.x + 360, y: ITEMS.photo1.y + 10 }, (t - 10.3) / 0.55, false);
+      drawString(ctx, ITEMS.pinTrack, { x: ITEMS.photo2.x - 360, y: ITEMS.photo2.y + 80 }, (t - 12.7) / 0.55, false);
+
+      // 3. Map red wobble circle + pins
+      drawWobbleCircle(ctx, ITEMS.pinTrack.x, ITEMS.pinTrack.y, 120, 72, (t - 3.1) / 0.55, 54);
+      if (t >= 2.95) drawPin(ctx, ITEMS.pinTrack.x, ITEMS.pinTrack.y, easeOutCubic((t - 2.95) / 0.2));
+      if (t >= 4.45) drawPin(ctx, ITEMS.pinLondon.x, ITEMS.pinLondon.y, easeOutCubic((t - 4.45) / 0.2));
+
+      // 4. Memo card + archival photo cards
+      if (t >= 5.6) {
+        drawMemoCard(ctx, ITEMS.memo, t);
+        drawPin(ctx, ITEMS.memo.x - 350, ITEMS.memo.y - 240, 1);
+      }
+      drawDroppedPhoto(ctx, photoStopwatch, ITEMS.photo1, 10.65, t, null);
+      if (t >= 10.8) drawPin(ctx, ITEMS.photo1.x + 360, ITEMS.photo1.y + 10, 1);
+
+      drawDroppedPhoto(ctx, photoTrack, ITEMS.photo2, 12.95, t, 13.35);
+      if (t >= 13.1) drawPin(ctx, ITEMS.photo2.x - 360, ITEMS.photo2.y + 80, 1);
+
+      // 5. Name tags (black mono boxes with typing cursor & red leader lines)
+      drawNameTag(ctx, ITEMS.pinTrack.x, ITEMS.pinTrack.y - 145, 'IFFLEY ROAD · OXFORD, UK', ITEMS.pinTrack.x, ITEMS.pinTrack.y, (t - 3.3) / 0.75, t);
+      drawNameTag(ctx, ITEMS.pinLondon.x + 120, ITEMS.pinLondon.y - 110, 'ROGER BANNISTER · MED STUDENT', ITEMS.pinLondon.x, ITEMS.pinLondon.y, (t - 4.55) / 0.8, t);
+      drawNameTag(ctx, ITEMS.photo1.x, ITEMS.photo1.y - 335, 'MAY 6, 1954 · 3:59.4', ITEMS.photo1.x, ITEMS.photo1.y - 265, (t - 11.05) / 0.65, t);
+      drawNameTag(ctx, ITEMS.photo2.x, ITEMS.photo2.y - 335, '46 DAYS LATER · BROKEN AGAIN', ITEMS.photo2.x, ITEMS.photo2.y - 265, (t - 13.25) / 0.65, t);
+
+      ctx.restore();
+
+      // === SCREEN-SPACE DOCUMENTARY LIGHTING & FILM TREATMENT ===
+      // Drifting warm desk-lamp pool
+      const lx = W * (0.48 + Math.sin(t * 0.45) * 0.08);
+      const ly = H * (0.46 + Math.cos(t * 0.35) * 0.06);
+      const lamp = ctx.createRadialGradient(lx, ly, 80, lx, ly, W * 0.68);
+      lamp.addColorStop(0, 'rgba(255, 244, 218, 0.14)');
+      lamp.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+      lamp.addColorStop(1, 'rgba(5, 10, 10, 0.68)');
+      ctx.fillStyle = lamp;
+      ctx.fillRect(0, 0, W, H);
+
+      // === BEAT 1: YEAR_CARD (0.0 - 2.8s) ===
+      if (t < 2.85) {
+        const fadeOut = t > 2.45 ? 1 - (t - 2.45) / 0.40 : 1;
+        ctx.save();
+        ctx.fillStyle = `rgba(10, 18, 17, ${0.65 * fadeOut})`;
+        ctx.fillRect(0, 0, W, H);
+
+        // Warm flash decaying over first 12 frames
+        if (t < 0.45) {
+          ctx.fillStyle = `rgba(255, 240, 210, ${(1 - t / 0.45) * 0.35})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.globalAlpha = fadeOut;
+        ctx.fillStyle = C.titleWhite;
+        ctx.font = `600 32px ${MONO}`;
+        ctx.textAlign = 'center';
+        ctx.fillText('6 MAY · OXFORD', W / 2, H / 2 - 120);
+
+        // Thin horizontal rules extending left and right through middle of year
+        ctx.strokeStyle = 'rgba(242, 238, 227, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 460, H / 2); ctx.lineTo(W / 2 - 245, H / 2);
+        ctx.moveTo(W / 2 + 245, H / 2); ctx.lineTo(W / 2 + 460, H / 2);
+        ctx.stroke();
+
+        // Rolling odometer year 1950 -> 1954
+        const yr = Math.min(1954, 1950 + Math.floor(easeOutCubic(t / 0.75) * 4.99));
+        ctx.font = `700 176px ${SERIF}`;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(yr), W / 2, H / 2 + 6);
+        ctx.restore();
+      }
+
+      // === BEAT 6: THESIS (16.8 - 18.4s) ===
+      if (t >= 16.8 && t < 18.45) {
+        const aIn = clamp((t - 16.8) / 0.25, 0, 1);
+        ctx.save();
+        ctx.fillStyle = `rgba(10, 16, 15, ${0.76 * aIn})`;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = aIn;
+
+        // Debunked mono word "IMPOSSIBLE." with red strike-through
+        ctx.fillStyle = C.tagText;
+        ctx.font = `600 44px ${MONO}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('IMPOSSIBLE.', W / 2, H / 2 - 90);
+
+        const stP = clamp((t - 17.05) / 0.22, 0, 1);
+        if (stP > 0) {
+          ctx.strokeStyle = C.red; ctx.lineWidth = 7; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - 175, H / 2 - 90);
+          ctx.lineTo(W / 2 - 175 + 350 * stP, H / 2 - 90);
+          ctx.stroke();
+        }
+
+        // Big serif thesis + red full stop
+        if (t >= 17.35) {
+          const words = ['ONLY', 'UNTIL', 'ONE', 'TRIES'];
+          const shownCount = Math.min(words.length, Math.floor((t - 17.35) / 0.16) + 1);
+          const line = words.slice(0, shownCount).join(' ');
+          ctx.font = `700 94px ${SERIF}`;
+          ctx.fillStyle = C.titleWhite;
+          const tw = ctx.measureText(line).width;
+          ctx.fillText(line, W / 2 - 14, H / 2 + 38);
+          if (shownCount === words.length) {
+            ctx.fillStyle = C.red;
+            ctx.fillText('.', W / 2 + tw / 2 + 2, H / 2 + 38);
+          }
+        }
+        ctx.restore();
+      }
+
+      // === BEAT 7: TITLE_GLITCH (18.45 - 20.0s) ===
+      if (t >= 18.45) {
+        const dt = t - 18.45;
+        const fadeEnd = t > 19.45 ? 1 - (t - 19.45) / 0.55 : 1;
+        ctx.save();
+        ctx.fillStyle = '#0d0c0b';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = clamp(fadeEnd, 0, 1);
+
+        const isGlitch = dt < 0.22;
+        const gx = isGlitch ? Math.sin(frame * 17) * 14 : 0;
+
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `700 108px ${SERIF}`;
+        if (isGlitch) {
+          ctx.fillStyle = 'rgba(0, 220, 255, 0.7)';
+          ctx.fillText('THE FOUR-MINUTE MILE', W / 2 - gx, H / 2 - 22);
+          ctx.fillStyle = 'rgba(255, 40, 60, 0.8)';
+          ctx.fillText('THE FOUR-MINUTE MILE', W / 2 + gx, H / 2 - 18);
+        }
+        ctx.fillStyle = C.red;
+        ctx.fillText('THE FOUR-MINUTE MILE', W / 2, H / 2 - 20);
+
+        ctx.fillStyle = C.titleWhite;
+        ctx.font = `600 32px ${MONO}`;
+        ctx.fillText('MAY 6, 1954 · OXFORD, ENGLAND', W / 2, H / 2 + 78);
+        ctx.restore();
+      }
+
+      // Subtle animated film grain + exposure flicker
+      const rng = mulberry32(frame * 31337 + 9);
+      ctx.fillStyle = 'rgba(255,255,255,0.025)';
+      for (let i = 0; i < 160; i++) {
+        ctx.fillRect(rng() * W, rng() * H, 3, 3);
+      }
+    }
+
+    window.__filmMeta = { fps: FPS, totalFrames: TOTAL_FRAMES, duration: DURATION, slug: 'four-minute-mile' };
+    window.renderFrameBase64 = (fi) => {
+      renderFrame(fi);
+      return screen.toDataURL('image/png').slice('data:image/png;base64,'.length);
+    };
+
+    document.fonts.ready.then(() => {
+      renderFrame(0);
+      window.__engineReady = true;
+    });
+  </script>
+</body>
+</html>

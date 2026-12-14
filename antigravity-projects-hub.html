@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Projects Hub — Mes Projets & Outils</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --bg-soft: #111827;
+      --card: rgba(19, 26, 42, 0.85);
+      --card-hover: rgba(26, 35, 56, 0.96);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --green: #34d399;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --orange: #fb923c;
+      --cyan: #22d3ee;
+      --radius: 16px;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Inter, system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(800px 500px at 90% 0%, rgba(167, 139, 250, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 28px 20px 64px;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 2.8vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff 0%, #bae6fd 55%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 680px;
+    }
+
+    /* KPIs */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 12px;
+      min-width: min(100%, 520px);
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 320px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--dim);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    input[type="search"],
+    select {
+      width: 100%;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="search"] {
+      padding-left: 40px;
+    }
+
+    input[type="search"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .sort-wrap {
+      flex: 0 0 220px;
+    }
+
+    /* Filter pills */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    .tab.fav-tab.active {
+      background: var(--gold-soft);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+    }
+
+    .tab-count {
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      box-shadow: var(--shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+    }
+
+    .card.is-fav {
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .cat-video { background: rgba(244, 114, 182, 0.14); color: #f9a8d4; border-color: rgba(244, 114, 182, 0.3); }
+    .cat-research { background: rgba(167, 139, 250, 0.14); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.3); }
+    .cat-bots { background: rgba(34, 211, 238, 0.14); color: #a5f3fc; border-color: rgba(34, 211, 238, 0.3); }
+    .cat-web { background: rgba(52, 211, 153, 0.14); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.3); }
+    .cat-games { background: rgba(251, 146, 60, 0.15); color: #fed7aa; border-color: rgba(251, 146, 60, 0.32); }
+    .cat-utils { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.3); }
+
+    .card-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-badge {
+      font-size: 0.75rem;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .star-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--dim);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      transition: all 0.15s ease;
+    }
+
+    .star-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .star-btn.active {
+      background: var(--gold-soft);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+
+    /* Tools */
+    .section-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tool-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+
+    /* Local Path */
+    .path-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(8, 12, 22, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .path-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: #7dd3fc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Conversations */
+    details.convos {
+      background: rgba(8, 12, 22, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+    }
+
+    details.convos summary {
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.convos summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .convo-list {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .convo-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.78rem;
+    }
+
+    .convo-title {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+
+    .convo-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.71rem;
+    }
+
+    /* Buttons */
+    .card-actions {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.26);
+    }
+
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Empty & Footer */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--dim);
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="eyebrow">✦ Antigravity Workspace Index</span>
+        <h1>Mes Projets & Outils Antigravity</h1>
+        <p class="subtitle">
+          Tous tes projets regroupés par catégorie avec leurs dossiers locaux, stacks techniques, conversations associées et un bouton pour reprendre instantanément n'importe quel projet.
+        </p>
+      </div>
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-value" id="kpi-projects">0</div>
+          <div class="kpi-label">Projets classés</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-value" id="kpi-convos">0</div>
+          <div class="kpi-label">Conversations liées</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-value" id="kpi-cats">6</div>
+          <div class="kpi-label">Catégories</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-value" id="kpi-favs">0</div>
+          <div class="kpi-label">⭐ À continuer</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls">
+      <div class="search-row">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Rechercher un projet, un outil (Three.js, FastAPI, Next.js...), un dossier ou une conversation..."
+          />
+        </div>
+        <div class="sort-wrap">
+          <select id="sortSelect" aria-label="Trier les projets">
+            <option value="recent">Tri : Plus récent d'abord</option>
+            <option value="alpha">Tri : Nom (A → Z)</option>
+            <option value="convos">Tri : Plus de conversations</option>
+          </select>
+        </div>
+      </div>
+      <div class="tabs" id="categoryTabs"></div>
+    </section>
+
+    <main class="grid" id="projectsGrid"></main>
+
+    <footer>
+      <span>Généré le 2026-12-07 à partir de tes 70 conversations Antigravity & dossiers locaux.</span>
+      <span>Note : 6 conversations système/vides (messages de version, accueil, session actuelle) ont été exclues des cartes.</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast">Copié !</div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "all", label: "Tous les projets", icon: "🗂️" },
+      { id: "fav", label: "À continuer", icon: "⭐", isFav: true },
+      { id: "video", label: "YouTube, Vidéo & Création IA", icon: "🎬", badgeClass: "cat-video" },
+      { id: "research", label: "Recherche, PhD & Académique", icon: "🎓", badgeClass: "cat-research" },
+      { id: "bots", label: "IA, Bots & Automatisation", icon: "🤖", badgeClass: "cat-bots" },
+      { id: "web", label: "Apps Web & E-Commerce", icon: "🌐", badgeClass: "cat-web" },
+      { id: "games", label: "Jeux, 3D & Interactif", icon: "🎮", badgeClass: "cat-games" },
+      { id: "utils", label: "Mobile, Carrière & Utilitaires", icon: "🧰", badgeClass: "cat-utils" }
+    ];
+
+    const PROJECTS = [
+      // 1. YouTube, Vidéo & Création IA
+      {
+        id: "image-to-music-studio",
+        title: "Image & SVG → Fourier Music Studio (11 Modes)",
+        category: "video",
+        lastUpdated: "2026-12-10",
+        url: "http://127.0.0.1:5178/",
+        description: "Studio complet de génération vidéo/audio (Solo, Battle VS, Fractal Fold, Ring Escape, Math Explainer, y = Track Cover + Hymnes Nationaux, Excel Art .xls, Viral Lab, Pro Series 15, Interactive Live & Live Games 10) avec export MP4 60fps.",
+        tools: ["Vite", "Three.js", "KaTeX", "Puppeteer", "ffmpeg-static", "tiktok-live-connector", "WebAudio"],
+        paths: ["C:\\Users\\Legion\\Downloads\\youtube\\image-to-music-studio"],
+        conversations: [
+          { id: "afea2aeb-58d7-45c1-86d0-075ed9b8bc95", date: "2026-12-10", title: "Global Music & Math Video Studio" }
+        ]
+      },
+      {
+        id: "interactive-live-studio",
+        title: "Interactive Live Music Studio (TikTok LIVE / OBS)",
+        category: "video",
+        lastUpdated: "2026-12-10",
+        url: "http://127.0.0.1:5179/",
+        description: "Application autonome TikTok Live & OBS (9:16 & 16:9, AR/FR/EN, Auto 5s, Singleton TikTok v3 Hub, Remote Control Deck, mode hybride réel/fictif) transformant les commentaires, likes, abonnements et cadeaux en musique live.",
+        tools: ["Vite", "Electron", "tiktok-live-connector", "WebAudio", "SSE Hub", "Canvas2D"],
+        paths: ["C:\\Users\\Legion\\Downloads\\youtube\\interactive-live-studio"],
+        conversations: [
+          { id: "afea2aeb-58d7-45c1-86d0-075ed9b8bc95", date: "2026-12-10", title: "Standalone TikTok Interactive Live App" }
+        ]
+      },
+      {
+        id: "video-downloader",
+        title: "ClipVault — TikTok/YouTube Downloader + Math & Ring Escape",
+        category: "video",
+        lastUpdated: "2026-12-10",
+        url: "http://127.0.0.1:8999/",
+        description: "Application locale FastAPI (yt-dlp, Audio-to-Math Cover, Math Explainer Matplotlib/NumPy, et outil Ring Escape intégré).",
+        tools: ["Python", "FastAPI", "Uvicorn", "yt-dlp", "imageio-ffmpeg", "Matplotlib", "NumPy"],
+        paths: ["C:\\Users\\Legion\\Downloads\\youtube\\video-downloader"],
+        conversations: [
+          { id: "23fbf608-3d6e-4c97-aec7-3e67f96ed041", date: "2026-12-07", title: "TikTok And YouTube Video Downloader" }
+        ]
+      },
+      {
+        id: "youtube-3d-studio",
+        title: "Fourier Epicycles, Math Geometry Dash & 3D Demos",
+        category: "video",
+        lastUpdated: "2026-12-10",
+        url: "http://127.0.0.1:8787/",
+        description: "Studios secondaires & démos 3D/2.5D (Fourier Epicycles :8787, Math Geometry Dash :5175, Evidence Board, Mascot Explainer, Pixel 3D, Stickman 3D).",
+        tools: ["Three.js", "Vite", "Python", "Puppeteer", "ffmpeg-static", "HTML5 Canvas"],
+        paths: [
+          "C:\\Users\\Legion\\Downloads\\youtube\\fourier-epicycles-studio",
+          "C:\\Users\\Legion\\Downloads\\youtube\\math-geometry-dash-studio",
+          "C:\\Users\\Legion\\Downloads\\youtube\\stickman-3d-demo"
+        ],
+        conversations: [
+          { id: "6b5aab9e-b079-4afc-afc8-0d0dba076b6c", date: "2026-12-07", title: "Reverse YouTube Prompt Engineering" },
+          { id: "59feefde-e110-416f-91b9-c2dfa49ad26a", date: "2026-11-28", title: "Viral YouTube Shorts Production Repository" }
+        ]
+      },
+      {
+        id: "youtube-audit-360",
+        title: "Audit YouTube 360° & Analytics",
+        category: "video",
+        lastUpdated: "2026-11-28",
+        description: "Audit complet de chaîne YouTube (SPEC, TASKS, rapport 360°) et installation de skills dédiés à la finance et à l'analyse YouTube.",
+        tools: ["YouTube Analytics", "Antigravity Skills", "Markdown Specs"],
+        paths: ["C:\\Users\\Legion\\Downloads\\prompter video\\youtube-audit"],
+        conversations: [
+          { id: "25518b3d-9bd8-4103-bb7d-78cf7734b157", date: "2026-11-28", title: "Audit YouTube 360 & Analytics" },
+          { id: "47fce845-81d6-45cc-8ec8-4fef80d3735a", date: "2026-11-28", title: "Install Financial And YouTube Skills" }
+        ]
+      },
+      {
+        id: "video-reverse-prompter",
+        title: "Video Reverse Prompter & Character Swapper",
+        category: "video",
+        lastUpdated: "2026-11-02",
+        description: "Système d'analyse vidéo image par image (OpenCV + Gemini GenAI) pour extraire des prompts détaillés, Library de prompts et interface serveur web.",
+        tools: ["Python", "OpenCV", "NumPy", "Google GenAI", "Web Server"],
+        paths: ["C:\\Users\\Legion\\.gemini\\antigravity\\scratch\\video-reverse-prompter"],
+        conversations: [
+          { id: "4d2f211a-fc8c-40e0-9585-1f80e1a09955", date: "2026-11-02", title: "Reverse Prompt System For Videos" },
+          { id: "009b5aab-972d-4328-b930-92fa8ed66043", date: "2026-11-01", title: "Automated Video Generation Task Guide" },
+          { id: "ca58865a-46e9-4440-b5ae-1d70d345d960", date: "2026-11-01", title: "Analyze Shared Gemini Link" }
+        ]
+      },
+      {
+        id: "mindset999-studio",
+        title: "Mindset999 Studio & Automatisation Flux Vidéo IA",
+        category: "video",
+        lastUpdated: "2026-10-22",
+        description: "Pipeline automatisé de production vidéo (automation_engine.js, synthé musical, scripts CLI) et roadmap/niches pour chaînes automatisées.",
+        tools: ["Node.js", "JavaScript", "HTML/CSS", "Audio Synth"],
+        paths: [
+          "C:\\Users\\Legion\\.gemini\\antigravity\\scratch\\mindset999-studio",
+          "C:\\Users\\Legion\\.gemini\\antigravity\\scratch\\mindset999-output",
+          "C:\\Users\\Legion\\Downloads\\ai slops"
+        ],
+        conversations: [
+          { id: "4095c884-54a6-4107-8d9c-499c275cc2aa", date: "2026-10-22", title: "Automatisation Flux Vidéo IA Antigravity" }
+        ]
+      },
+      {
+        id: "manager-youtube-coach",
+        title: "Agent IA Coach YouTube (Desktop App)",
+        category: "video",
+        lastUpdated: "2026-10-18",
+        description: "Application desktop PyWebView + FastAPI intégrant yt-dlp, YouTube Transcript API, Gemini et génération de rapports PDF via ReportLab.",
+        tools: ["Python", "FastAPI", "PyWebView", "Google GenAI", "yt-dlp", "Pandas", "ReportLab"],
+        paths: ["F:\\Manager youtube"],
+        conversations: [
+          { id: "6bdc2949-80d4-4594-9a06-8348fa9626d8", date: "2026-10-18", title: "Agent IA Coach YouTube" }
+        ]
+      },
+
+      // 2. Recherche, PhD & Académique
+      {
+        id: "ithenticate-antiplagiat",
+        title: "Outil Anti-Plagiat & AI Benchmark Suite",
+        category: "research",
+        lastUpdated: "2026-12-07",
+        description: "Plateforme complète de détection de plagiat et de contenu IA avec API, services d'évaluation, tests automatisés et suite de benchmark.",
+        tools: ["Python", "API / Services", "Pytest", "Ruff", "Mypy", "Node.js", "Justfile"],
+        paths: [
+          "F:\\ithenticate",
+          "C:\\Users\\Legion\\Downloads\\ithenticate"
+        ],
+        conversations: [
+          { id: "0b2e53e9-e0b5-4da7-8f1e-cf41a3a526bc", date: "2026-12-07", title: "Création d'un Outil Anti-Plagiat" }
+        ]
+      },
+      {
+        id: "phd-hajar-research",
+        title: "PhD Hajar — Scopus Downloader, Pipeline ML & Thèse",
+        category: "research",
+        lastUpdated: "2026-11-11",
+        description: "Écosystème de recherche doctorale : agent de téléchargement Scopus, pipeline ML, questionnaire, rédaction article scientifique Q1 et présentation de thèse.",
+        tools: ["Python", "Machine Learning", "Scopus Agent", "Excel Planning"],
+        paths: [
+          "C:\\Users\\Legion\\Downloads\\PHD Hajar",
+          "F:\\PHD Hajar"
+        ],
+        conversations: [
+          { id: "d13a7e9f-2ff4-47f7-8289-3842f7f43d89", date: "2026-11-11", title: "Scopus Article Downloading Agent" },
+          { id: "ad43e2ef-f9f4-4914-8774-49f35d3b5ec1", date: "2026-11-11", title: "PhD Hajar Downloaded Articles List" },
+          { id: "72707680-dc3b-4b7b-83a7-3194d8927f64", date: "2026-11-10", title: "Présentation sujet de thèse doctorat" }
+        ]
+      },
+      {
+        id: "academic-humanizer",
+        title: "Humaniseur d'Articles Scientifiques & Édition IA",
+        category: "research",
+        lastUpdated: "2026-06-14",
+        description: "Outils et prompts avancés pour reformuler, humaniser et éditer des textes académiques et articles scientifiques sans perdre la rigueur.",
+        tools: ["NLP / Prompting", "Academic Writing", "Style Transfer"],
+        paths: [],
+        conversations: [
+          { id: "e97e5853-c21c-4295-854e-5aa8af87d0a6", date: "2026-06-14", title: "Scientific Paper Humanizer Tool" },
+          { id: "c703d4db-53bf-480c-9d4c-ed69f257af89", date: "2026-04-20", title: "AI Text Humanization and Editing" }
+        ]
+      },
+
+      // 3. IA, Bots & Automatisation
+      {
+        id: "antigravity-robot-prompts",
+        title: "Antigravity Robot & Prompt Architect System",
+        category: "bots",
+        lastUpdated: "2026-12-07",
+        description: "Création d'un robot Antigravity, configuration d'ingénieur de prompts AI et playbooks d'architecture agentique.",
+        tools: ["Antigravity Skills", "Prompt Engineering", "Agent Workflows"],
+        paths: [],
+        conversations: [
+          { id: "b0c17cc3-6c75-42ec-b208-e7fb9a37933d", date: "2026-12-07", title: "Building An Antigravity Robot" },
+          { id: "95eaaa4d-0e5d-4610-a379-f3bcd5bb3bf6", date: "2026-11-28", title: "Antigravity AI Prompt Engineer Setup" },
+          { id: "87b45454-4c91-4cc5-81f9-5dac753ef4f6", date: "2026-10-11", title: "# MISSION & CONTEXTE" },
+          { id: "a248d1f2-a5d0-4f77-adb6-9efa469e3bf6", date: "2026-01-24", title: "# Role: Senior Principal Architect & Vibe Coder" }
+        ]
+      },
+      {
+        id: "llm-jailbreak-testing",
+        title: "Tests de Robustesse & Jailbreaking LLM",
+        category: "bots",
+        lastUpdated: "2026-12-06",
+        description: "Expérimentations et évaluation des méthodes de jailbreaking et de sécurité sur les modèles de langage.",
+        tools: ["LLM Security", "Red Teaming", "Prompt Testing"],
+        paths: [],
+        conversations: [
+          { id: "b8110d6c-d2a8-49f1-9a21-b8f7e157603e", date: "2026-12-06", title: "Testing LLM Jailbreaking Methods" }
+        ]
+      },
+      {
+        id: "facebook-ai-agent",
+        title: "Connexion IA à une Page Facebook",
+        category: "bots",
+        lastUpdated: "2026-10-28",
+        description: "Intégration d'un assistant IA pour automatiser les publications, réponses ou la gestion d'une page Facebook.",
+        tools: ["Facebook Graph API", "Webhooks", "AI Agent"],
+        paths: [],
+        conversations: [
+          { id: "11ea5c57-9c7e-4b6b-8e05-218a622e8e5b", date: "2026-10-28", title: "Connecting AI to Facebook Page" }
+        ]
+      },
+      {
+        id: "export-pdf-workflow",
+        title: "Workflow Export de Discussions vers PDF",
+        category: "bots",
+        lastUpdated: "2026-10-23",
+        description: "Automatisation permettant d'exporter proprement les conversations et analyses Antigravity au format PDF.",
+        tools: ["Antigravity Workflow", "PDF Export", "Markdown"],
+        paths: [],
+        conversations: [
+          { id: "a104db60-ef57-45b1-b5ae-e3abe023ed82", date: "2026-10-23", title: "Export Discussion To PDF Workflow" }
+        ]
+      },
+      {
+        id: "binance-mines-bot",
+        title: "Bot d'Automatisation Binance Mines",
+        category: "bots",
+        lastUpdated: "2026-09-12",
+        description: "Script d'automatisation et stratégie de jeu pour Binance Mines.",
+        tools: ["Automation Script", "Browser / DOM", "Strategy Logic"],
+        paths: [],
+        conversations: [
+          { id: "08147180-fee8-4df7-9e29-af3da9f29678", date: "2026-09-12", title: "Binance Mines Automation Bot" }
+        ]
+      },
+      {
+        id: "moroccan-eng-directories",
+        title: "Automatisation Annuaires d'Ingénierie Maroc",
+        category: "bots",
+        lastUpdated: "2026-09-06",
+        description: "Collecte et structuration automatisée d'annuaires d'entreprises et cabinets d'ingénierie au Maroc.",
+        tools: ["Python", "Web Scraping", "Data Cleaning"],
+        paths: [],
+        conversations: [
+          { id: "9435d38b-cdb9-4512-8199-6418e521077e", date: "2026-09-06", title: "Automating Moroccan Engineering Directories" }
+        ]
+      },
+      {
+        id: "linkedin-job-scraper",
+        title: "Extension Scraper d'Offres LinkedIn",
+        category: "bots",
+        lastUpdated: "2025-12-17",
+        description: "Extension navigateur pour extraire et organiser automatiquement les offres d'emploi depuis LinkedIn.",
+        tools: ["Chrome Extension", "JavaScript", "DOM Scraping"],
+        paths: [],
+        conversations: [
+          { id: "4b064089-5706-4ee2-9e89-afe37d2ee25f", date: "2025-12-17", title: "LinkedIn Job Scraper Extension" }
+        ]
+      },
+
+      // 4. Apps Web & E-Commerce
+      {
+        id: "dreamly-store",
+        title: "Boutique Digitale Dreamly (E-Commerce)",
+        category: "web",
+        lastUpdated: "2026-09-09",
+        description: "Boutique en ligne de produits digitaux construite avec Next.js, TypeScript, Lucide Icons et téléchargement packagé JSZip.",
+        tools: ["Next.js", "React", "TypeScript", "Lucide React", "JSZip", "Canvas Confetti"],
+        paths: ["C:\\Users\\Legion\\.gemini\\antigravity\\scratch\\dreamly-store"],
+        conversations: [
+          { id: "0f773457-1970-4903-bd14-e000a13c7ab5", date: "2026-09-09", title: "Création Boutique Digitale Dreamly" }
+        ]
+      },
+      {
+        id: "local-tier-list",
+        title: "Créateur de Tier List Locale",
+        category: "web",
+        lastUpdated: "2026-09-06",
+        description: "Application web locale interactive en drag-and-drop pour créer et sauvegarder des Tier Lists.",
+        tools: ["HTML5", "CSS3", "JavaScript", "Drag & Drop"],
+        paths: [],
+        conversations: [
+          { id: "00cd1e97-e97e-4b4e-8f99-fe5c1bcb1a2b", date: "2026-09-06", title: "Create Local Tier List" }
+        ]
+      },
+      {
+        id: "autism-support-platform",
+        title: "Plateforme d'Accompagnement Autisme",
+        category: "web",
+        lastUpdated: "2026-05-12",
+        description: "Plateforme web dédiée aux ressources, suivi et accompagnement pour les personnes autistes et leurs familles.",
+        tools: ["Web Frontend", "UI Accessible", "Backend / Data"],
+        paths: [],
+        conversations: [
+          { id: "495f1caa-0f35-45ec-848f-fc94893e7a83", date: "2026-05-12", title: "Autism Support Platform Development" }
+        ]
+      },
+      {
+        id: "linkedin-market-trends",
+        title: "GeniusCenter & TrendRadar (LinkedIn Market Trends)",
+        category: "web",
+        lastUpdated: "2026-04-14",
+        description: "Application d'analyse des tendances du marché LinkedIn (TrendRadar) intégrée à l'écosystème Geniuscenter.ma.",
+        tools: ["Web Stack", "Data Analytics", "TrendRadar", "Design System"],
+        paths: ["F:\\Geniuscenter.ma"],
+        conversations: [
+          { id: "a4fa0df1-d2e7-4cf9-864b-4c987b1b9eb1", date: "2026-04-14", title: "Finalizing LinkedIn Market Trends App" },
+          { id: "b8378272-5f2b-4d39-a74d-81d191538554", date: "2026-04-12", title: "LinkedIn Market Trends Application" }
+        ]
+      },
+      {
+        id: "that-moroccan-girl",
+        title: "Application ThatMoroccanGirl",
+        category: "web",
+        lastUpdated: "2026-03-25",
+        description: "Conception UI/UX et mise en place de l'environnement de développement pour l'application ThatMoroccanGirl.",
+        tools: ["UI/UX Design", "Frontend Web/App", "Dev Environment"],
+        paths: [],
+        conversations: [
+          { id: "f31bc943-a839-4574-b0b4-f5a5df3d1c07", date: "2026-03-25", title: "Launching ThatMoroccanGirl Development Environment" },
+          { id: "1654cb7b-c077-41b5-845a-19e2470b5de4", date: "2026-03-24", title: "Designing ThatMoroccanGirl App" }
+        ]
+      },
+      {
+        id: "fitness-website",
+        title: "Site Web Fitness & Coaching",
+        category: "web",
+        lastUpdated: "2026-01-01",
+        description: "Création d'un site web dédié au fitness, programmes d'entraînement et suivi sportif.",
+        tools: ["HTML5", "CSS3", "JavaScript"],
+        paths: [],
+        conversations: [
+          { id: "eb99c1e5-8c8d-40e8-aeb5-f121b7eb201f", date: "2026-01-01", title: "Develop Fitness Website" }
+        ]
+      },
+      {
+        id: "edtech-qcm-app",
+        title: "EdTech QCM Web App",
+        category: "web",
+        lastUpdated: "2025-12-21",
+        description: "Plateforme éducative interactive de QCM avec correction et suivi des scores.",
+        tools: ["Web App", "JavaScript", "Quiz Engine"],
+        paths: [],
+        conversations: [
+          { id: "36312206-a832-403d-bb45-f76c78aa407f", date: "2025-12-21", title: "EdTech QCM Web App" }
+        ]
+      },
+      {
+        id: "ai-scrum-hub",
+        title: "AI Scrum Web App & Scrum Learning Hub",
+        category: "web",
+        lastUpdated: "2025-12-17",
+        description: "Plateforme d'apprentissage Scrum assistée par IA, gestion des accès et authentification utilisateur.",
+        tools: ["Web App", "AI Integration", "Auth / Login"],
+        paths: [],
+        conversations: [
+          { id: "59241f43-b596-4137-a50c-c4196002cb45", date: "2025-12-17", title: "Develop AI Scrum Web App" },
+          { id: "c51b95d4-fac5-49f0-96af-529f704d0f19", date: "2025-12-14", title: "Creating a Scrum Learning Hub" },
+          { id: "3ecd76f4-1227-4221-aec3-73a08f823872", date: "2025-12-14", title: "Fixing Login Credentials" },
+          { id: "d159f4c7-29d4-42cb-b37b-1a2c16024eda", date: "2025-12-14", title: "Finding Application Credentials" }
+        ]
+      },
+      {
+        id: "project-mgmt-website",
+        title: "Site Web Gestion de Projets",
+        category: "web",
+        lastUpdated: "2025-12-13",
+        description: "Interface web de gestion de projets, tâches et suivi d'avancement.",
+        tools: ["Web App", "HTML/CSS/JS"],
+        paths: [],
+        conversations: [
+          { id: "d197996d-5100-444d-96a5-44609296d6c9", date: "2025-12-13", title: "Creating a Project Management Website" }
+        ]
+      },
+      {
+        id: "salary-comparison-web",
+        title: "Site Comparateur de Salaires",
+        category: "web",
+        lastUpdated: "2025-12-13",
+        description: "Site web interactif permettant de comparer les salaires par métier, expérience et secteur.",
+        tools: ["Web App", "Charts / Data"],
+        paths: [],
+        conversations: [
+          { id: "d5088078-c43d-46f4-b66d-ef2135020932", date: "2025-12-13", title: "Salary Comparison Website" }
+        ]
+      },
+      {
+        id: "wordpress-update-opt",
+        title: "Mise à jour WordPress & Optimisation Locale",
+        category: "web",
+        lastUpdated: "2025-12-13",
+        description: "Mise à jour WordPress, résolution de bugs, optimisation des performances et déploiement local.",
+        tools: ["WordPress", "PHP", "Local Server", "Performance"],
+        paths: ["C:\\Users\\Legion\\.gemini\\antigravity\\scratch\\wordpress_update"],
+        conversations: [
+          { id: "cf5cbe3b-c54d-4495-8d18-79d6a8ff82fc", date: "2025-12-13", title: "WordPress Site Update" },
+          { id: "8186d814-c084-43a4-ac7e-00e539149d71", date: "2025-12-13", title: "Optimize and Fix Website" },
+          { id: "e18e4049-f0fc-475b-a047-645ce64d3013", date: "2025-12-13", title: "Run Website Locally" }
+        ]
+      },
+
+      // 5. Jeux, 3D & Interactif
+      {
+        id: "mini-gta6",
+        title: "Mini GTA 6 Game Build (v1 → v5)",
+        category: "games",
+        lastUpdated: "2026-12-01",
+        description: "Prototype de jeu 3D monde ouvert style GTA en navigateur avec plusieurs itérations (v1 à v5 et version realistic).",
+        tools: ["Three.js", "WebGL", "JavaScript", "Game Physics"],
+        paths: ["C:\\Users\\Legion\\Downloads\\PHD Hajar\\mini-gta6-v5"],
+        conversations: [
+          { id: "af8a551e-2056-4a72-aca7-e707b635db76", date: "2026-12-01", title: "Mini GTA 6 Game Build" }
+        ]
+      },
+      {
+        id: "tiktok-live-games",
+        title: "Jeux Interactifs TikTok Live (Tug-of-War & Strategy)",
+        category: "games",
+        lastUpdated: "2026-09-06",
+        description: "Jeux temps réel pilotés par les cadeaux et commentaires TikTok Live avec simulateur local, Express et Socket.io.",
+        tools: ["Node.js", "Express", "Socket.io", "tiktok-live-connector", "HTML5 Canvas"],
+        paths: ["F:\\tiktok live"],
+        conversations: [
+          { id: "e04245fa-6aa4-4917-b177-c759454ef005", date: "2026-09-06", title: "TikTok Live Tug-of-War Development" },
+          { id: "f15bf373-29da-4d18-8899-0904cf6fb044", date: "2026-09-06", title: "TikTok Live Strategy Game" }
+        ]
+      },
+      {
+        id: "cyber-party-particles",
+        title: "Cyber Party Particle Engine",
+        category: "games",
+        lastUpdated: "2026-09-06",
+        description: "Moteur visuel de particules interactif temps réel aux effets néon/cyber.",
+        tools: ["HTML5 Canvas / WebGL", "Particle Physics", "JavaScript"],
+        paths: [],
+        conversations: [
+          { id: "ff763656-c13c-4aa6-bb13-2a83a8179528", date: "2026-09-06", title: "Cyber Party Particle Engine" }
+        ]
+      },
+
+      // 6. Mobile, Carrière & Utilitaires
+      {
+        id: "mobile-salary-app",
+        title: "App Android Salaires & Étude Salariale Maroc",
+        category: "utils",
+        lastUpdated: "2026-12-01",
+        description: "Application mobile Android pour consulter et analyser les salaires au Maroc basée sur une étude salariale dédiée.",
+        tools: ["Android Studio", "Kotlin / Java", "Gradle", "Data Analysis"],
+        paths: ["C:\\Users\\Legion\\AndroidStudioProjects"],
+        conversations: [
+          { id: "51cce259-5cac-4b1e-ab7c-16561f6d3fb6", date: "2026-12-01", title: "Prepare Mobile Application" },
+          { id: "890a9d2a-af30-46b4-a5a3-ae640ce1093b", date: "2026-06-06", title: "Developing Android Salary App" },
+          { id: "f044739b-c155-4b55-8d60-d18061f7b362", date: "2026-06-06", title: "Moroccan Salary Study Analysis" }
+        ]
+      },
+      {
+        id: "analyse-laptops-axa",
+        title: "Analyse Parc Laptops AXA & Présentation 20 Slides",
+        category: "utils",
+        lastUpdated: "2026-11-16",
+        description: "Analyse automatisée d'un inventaire Excel volumineux (ALL ASM INC), génération de synthèses JSON et création de présentations PowerPoint stratégiques.",
+        tools: ["Python", "python-pptx", "Excel / Pandas", "JSON"],
+        paths: [
+          "C:\\Users\\Legion\\Downloads\\analyse laptopp",
+          "C:\\Users\\Legion\\Downloads\\Analyse laptop"
+        ],
+        conversations: [
+          { id: "bc558ba8-34ef-4c15-9faa-9fec6a714fdc", date: "2026-11-16", title: "Analyser Un Fichier Volumineux" }
+        ]
+      },
+      {
+        id: "cv-aveva-carriere",
+        title: "CV Expert AVEVA PI & Préparation Carrière",
+        category: "utils",
+        lastUpdated: "2026-11-13",
+        description: "Adaptation sur mesure du CV Expert AVEVA PI (HTML/PDF 3 pages), préparation d'entretien Qualité Automobile et présentation métier ingénieur.",
+        tools: ["HTML5 / CSS Print", "PDF Render", "Markdown"],
+        paths: ["C:\\Users\\Legion\\Downloads\\cv"],
+        conversations: [
+          { id: "fde757c2-25a8-4865-9d14-e1278c0b2265", date: "2026-11-13", title: "CV Adaptation for AVEVA Position" },
+          { id: "b4b066ba-8069-4131-9aca-9791d02030f7", date: "2026-10-01", title: "Automotive Quality Interview Preparation" },
+          { id: "6893426d-6991-4aab-afbd-6f15aa630fb2", date: "2026-02-10", title: "Creating Engineering Job Presentation" }
+        ]
+      },
+      {
+        id: "arabic-kids-app",
+        title: "Application Arabe Pour Enfants",
+        category: "utils",
+        lastUpdated: "2026-09-27",
+        description: "Application éducative ludique conçue pour apprendre l'arabe aux enfants.",
+        tools: ["App Mobile / Web", "UI Enfants", "Contenu Éducatif"],
+        paths: [],
+        conversations: [
+          { id: "bd917b50-3cd8-4237-9056-88de17ddf0f6", date: "2026-09-27", title: "Application Arabe Pour Enfants" }
+        ]
+      },
+      {
+        id: "emploi-public-stats",
+        title: "Analyse Statistiques Emploi-Public",
+        category: "utils",
+        lastUpdated: "2026-09-07",
+        description: "Extraction et analyse statistique des offres et concours publiés sur Emploi-Public.",
+        tools: ["Python", "Web Scraping", "Statistiques"],
+        paths: [],
+        conversations: [
+          { id: "bc57b4fd-40fe-4701-9d89-1b773f0f6339", date: "2026-09-07", title: "Analyzing Emploi-Public Job Statistics" }
+        ]
+      },
+      {
+        id: "system-troubleshooting",
+        title: "Dépannage Système, GIMP & Config Mobile",
+        category: "utils",
+        lastUpdated: "2026-12-03",
+        description: "Regroupement des interventions techniques : lenteur WiFi, actions Photoshop dans GIMP, config Laptop-Mobile et utilitaires ponctuels.",
+        tools: ["Windows Diagnostics", "GIMP", "Network", "Sync"],
+        paths: [],
+        conversations: [
+          { id: "e30b0932-f537-49ff-bfbe-98d4f5525e4d", date: "2026-12-03", title: "Troubleshooting Slow WiFi Speed" },
+          { id: "2324b1f1-c29d-4490-a273-4a4e2afc34a6", date: "2026-11-27", title: "GIMP Photoshop Actions Troubleshooting" },
+          { id: "8ccb569b-59c6-45e6-9791-e3dbdbfb8567", date: "2026-11-27", title: "Retrieve User Email Address" },
+          { id: "da315ba2-261a-46bc-82b1-d5c3b539fff3", date: "2026-09-22", title: "Configuration Entre Laptop Et Mobile" },
+          { id: "45d18a21-70fe-4ffb-90d7-2180261ec439", date: "2026-06-06", title: "Creating a New Project" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "antigravity_projects_favs_v1";
+    let favorites = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let activeCategory = "all";
+    let searchQuery = "";
+    let sortMode = "recent";
+
+    const grid = document.getElementById("projectsGrid");
+    const tabsEl = document.getElementById("categoryTabs");
+    const searchInput = document.getElementById("searchInput");
+    const sortSelect = document.getElementById("sortSelect");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    async function copyText(text, msg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(msg || "Copié dans le presse-papier !");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(msg || "Copié !");
+      }
+    }
+
+    function saveFavs() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...favorites]));
+    }
+
+    function toggleFav(id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+      } else {
+        favorites.add(id);
+      }
+      saveFavs();
+      render();
+    }
+
+    function buildResumePrompt(project) {
+      const mainPath = project.paths[0] ? `Dossier local : ${project.paths[0]}\n` : "";
+      const latestConvo = project.conversations[0];
+      const convoRef = latestConvo
+        ? `Dernière conversation Antigravity : "${latestConvo.title}" (ID: ${latestConvo.id}, ${latestConvo.date})\n`
+        : "";
+      return (
+        `Je veux continuer mon projet "${project.title}".\n` +
+        mainPath +
+        convoRef +
+        `Outils utilisés : ${project.tools.join(", ")}.\n` +
+        `Analyse d'abord l'état actuel du projet et propose-moi les prochaines étapes.`
+      );
+    }
+
+    function getCategoryMeta(catId) {
+      return CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTabs() {
+      const counts = { all: PROJECTS.length, fav: favorites.size };
+      for (const p of PROJECTS) {
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      }
+
+      tabsEl.innerHTML = CATEGORIES.map(cat => {
+        const isActive = activeCategory === cat.id;
+        const count = counts[cat.id] || 0;
+        const cls = ["tab", isActive ? "active" : "", cat.isFav ? "fav-tab" : ""].filter(Boolean).join(" ");
+        return `
+          <button class="${cls}" data-cat="${cat.id}">
+            <span>${cat.icon}</span>
+            <span>${escapeHtml(cat.label)}</span>
+            <span class="tab-count">${count}</span>
+          </button>
+        `;
+      }).join("");
+
+      tabsEl.querySelectorAll(".tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          render();
+        });
+      });
+    }
+
+    function updateKpis() {
+      const totalConvos = PROJECTS.reduce((acc, p) => acc + p.conversations.length, 0);
+      document.getElementById("kpi-projects").textContent = PROJECTS.length;
+      document.getElementById("kpi-convos").textContent = totalConvos;
+      document.getElementById("kpi-favs").textContent = favorites.size;
+    }
+
+    function getFilteredProjects() {
+      const q = searchQuery.trim().toLowerCase();
+      let list = PROJECTS.filter(p => {
+        if (activeCategory === "fav" && !favorites.has(p.id)) return false;
+        if (activeCategory !== "all" && activeCategory !== "fav" && p.category !== activeCategory) return false;
+        if (!q) return true;
+        const haystack = [
+          p.title,
+          p.description,
+          ...p.tools,
+          ...p.paths,
+          ...p.conversations.map(c => c.title + " " + c.id)
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+
+      if (sortMode === "recent") {
+        list.sort((a, b) => b.lastUpdated.localeCompare(a.lastUpdated));
+      } else if (sortMode === "alpha") {
+        list.sort((a, b) => a.title.localeCompare(b.title, "fr"));
+      } else if (sortMode === "convos") {
+        list.sort((a, b) => b.conversations.length - a.conversations.length || b.lastUpdated.localeCompare(a.lastUpdated));
+      }
+      return list;
+    }
+
+    function render() {
+      updateKpis();
+      renderTabs();
+      const list = getFilteredProjects();
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="empty">
+            <h3>Aucun projet trouvé</h3>
+            <p style="margin-top:6px;">Essaie un autre mot-clé ou change de catégorie.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const cat = getCategoryMeta(p.category);
+        const isFav = favorites.has(p.id);
+        const pathsHtml = p.paths.map(path => `
+          <div class="path-box">
+            <span class="path-text" title="${escapeHtml(path)}">📁 ${escapeHtml(path)}</span>
+            <button class="btn btn-mini copy-path-btn" data-path="${escapeHtml(path)}">Copier</button>
+          </div>
+        `).join("");
+
+        const convosHtml = p.conversations.map(c => `
+          <div class="convo-item">
+            <span class="convo-title">${escapeHtml(c.title)}</span>
+            <div class="convo-sub">
+              <span>${escapeHtml(c.date)} • ${escapeHtml(c.id.slice(0, 8))}…</span>
+              <button class="btn btn-mini copy-id-btn" data-id="${escapeHtml(c.id)}">Copier ID</button>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <article class="card ${isFav ? "is-fav" : ""}">
+            <div class="card-top">
+              <span class="cat-badge ${cat.badgeClass}">${cat.icon} ${escapeHtml(cat.label)}</span>
+              <div class="card-meta-right">
+                <span class="date-badge">${escapeHtml(p.lastUpdated)}</span>
+                <button class="star-btn ${isFav ? "active" : ""}" data-fav="${p.id}" title="Marquer à continuer">
+                  ${isFav ? "★" : "☆"}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="card-title">${escapeHtml(p.title)}</h2>
+              <p class="card-desc" style="margin-top:5px;">${escapeHtml(p.description)}</p>
+            </div>
+
+            <div>
+              <div class="section-label">Outils & Technologies</div>
+              <div class="tools">
+                ${p.tools.map(t => `<span class="tool-tag">${escapeHtml(t)}</span>`).join("")}
+              </div>
+            </div>
+
+            ${pathsHtml ? `
+              <div>
+                <div class="section-label">Dossier(s) local(aux)</div>
+                <div style="display:flex;flex-direction:column;gap:6px;">${pathsHtml}</div>
+              </div>
+            ` : ""}
+
+            <details class="convos">
+              <summary>
+                <span>💬 Conversations liées (${p.conversations.length})</span>
+                <span style="color:var(--dim);font-size:0.75rem;">Voir ▾</span>
+              </summary>
+              <div class="convo-list">${convosHtml}</div>
+            </details>
+
+            <div class="card-actions">
+              ${p.url ? `<a class="btn btn-primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener" style="text-decoration:none;">🚀 Ouvrir (${escapeHtml(p.url.replace('http://127.0.0.1:', ':'))})</a>` : ""}
+              <button class="btn ${p.url ? "" : "btn-primary"} resume-btn" data-proj="${p.id}">
+                🚀 Copier prompt de reprise
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-fav]").forEach(btn => {
+        btn.addEventListener("click", () => toggleFav(btn.dataset.fav));
+      });
+      grid.querySelectorAll(".copy-path-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.path, "Chemin copié !"));
+      });
+      grid.querySelectorAll(".copy-id-btn").forEach(btn => {
+        btn.addEventListener("click", () => copyText(btn.dataset.id, "ID de conversation copié !"));
+      });
+      grid.querySelectorAll(".resume-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const proj = PROJECTS.find(x => x.id === btn.dataset.proj);
+          if (proj) copyText(buildResumePrompt(proj), "Prompt de reprise copié — colle-le dans Antigravity !");
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    sortSelect.addEventListener("change", e => {
+      sortMode = e.target.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

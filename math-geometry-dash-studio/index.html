@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Universal Music → Math Geometry Dash Generator (1080×1920 @ 60fps)</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Fixed 1080x1920 vertical YouTube Shorts stage -->
+      <div id="stage-wrapper">
+        <div id="stage">
+          <header class="header">
+            <h1 class="title">
+              <div id="stage-title-1">I turned math into</div>
+              <span id="stage-title-2">Geometry Dash music</span>
+            </h1>
+            <div id="hook-subtitle" class="hook-subtitle">wait for the last one</div>
+            <div id="progress-bars" class="progress-bars"></div>
+          </header>
+
+          <!-- Main Music View (Functions 1..8) -->
+          <main id="music-view">
+            <div class="viewport-frame" id="viewport-frame">
+              <canvas id="gd-canvas" width="940" height="250"></canvas>
+            </div>
+
+            <div class="function-label" id="function-label">function 1 of 8</div>
+
+            <div class="graph-container">
+              <canvas id="graph-canvas" width="940" height="310"></canvas>
+            </div>
+
+            <div class="formula-block">
+              <div id="formula-main" class="formula-main"></div>
+              <div id="formula-sub" class="formula-sub"></div>
+              <div id="formula-readout" class="formula-readout"></div>
+            </div>
+
+            <div id="function-caption" class="function-caption"></div>
+          </main>
+
+          <!-- Outro Card -->
+          <section id="outro-view" class="outro-view hidden">
+            <div class="album-card">
+              <canvas id="outro-art" width="320" height="240"></canvas>
+              <div id="outro-album-title" class="album-title">Irrational</div>
+              <div id="outro-album-artist" class="album-artist">MathDash</div>
+            </div>
+            <div class="out-now-pill">OUT NOW</div>
+            <div class="outro-sub">on all streaming platforms</div>
+          </section>
+
+          <footer class="footer">
+            <div id="layer-tracker" class="layer-tracker"></div>
+            <div class="brand-row">
+              <span class="platform-dot spotify">♪</span>
+              <span class="platform-dot ytmusic">▶</span>
+              <span class="platform-dot apple">♫</span>
+              <span id="stage-brand" class="brand-name">MathDash</span>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Universal Studio Controls (auto-hidden in ?render=1 mode) -->
+      <aside id="studio-controls" class="studio-controls">
+        <div class="ctrl-header">
+          <div class="ctrl-badge">UNIVERSAL MUSIC → MATH ENGINE</div>
+          <h2>Math Dash Generator</h2>
+          <p id="source-status">Preset: π & Fibonacci (128 BPM · A minor)</p>
+        </div>
+
+        <!-- Viral Idea & Music Generator -->
+        <div class="idea-box">
+          <div class="ctrl-section-label">✨ Viral Idea &amp; Math Music Generator</div>
+          <div class="idea-selects">
+            <select id="select-concept" class="select-input">
+              <option value="random">🎲 Random Math Concept</option>
+            </select>
+            <select id="select-genre" class="select-input">
+              <option value="random">🎵 Random Music Genre</option>
+            </select>
+          </div>
+          <button id="btn-generate-idea" class="btn magic">✨ Generate New Idea &amp; Music</button>
+          <button id="btn-copy-yt" class="btn subtle">📋 Copy YouTube Title &amp; Description</button>
+        </div>
+
+        <!-- Drag & Drop Audio Upload -->
+        <label id="drop-zone" class="drop-zone" for="audio-upload">
+          <input id="audio-upload" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden />
+          <div class="drop-icon">🎵</div>
+          <div class="drop-text">
+            <strong>Drop any music file here</strong>
+            <span>MP3, WAV, M4A → Auto BPM, Key, Chords & Math Equations</span>
+          </div>
+        </label>
+
+        <!-- Presets -->
+        <div>
+          <div class="ctrl-section-label">Built-in Math Presets</div>
+          <div id="preset-buttons" class="preset-buttons"></div>
+        </div>
+
+        <!-- Transport & A/B Compare -->
+        <div class="ctrl-transport">
+          <button id="btn-play" class="btn primary">▶ Play</button>
+          <button id="btn-restart" class="btn">↺</button>
+          <span id="time-display" class="time-display">00.00 / 33.50s</span>
+        </div>
+
+        <input id="scrubber" type="range" min="0" max="33.5" step="0.01" value="0" />
+
+        <div id="ab-row" class="ab-row hidden">
+          <button id="btn-mode-math" class="btn ab-btn active">🧮 Math Resynthesis</button>
+          <button id="btn-mode-orig" class="btn ab-btn">🎧 Original Clip</button>
+        </div>
+
+        <!-- Jump to Function -->
+        <div>
+          <div class="ctrl-section-label">Jump to Function (1–8)</div>
+          <div id="section-buttons" class="section-buttons"></div>
+        </div>
+
+        <!-- Quick Title / Brand Customization -->
+        <div class="meta-editor">
+          <div class="ctrl-section-label">Video Text & Branding</div>
+          <input id="input-title-1" class="text-input" type="text" placeholder="Title line 1" />
+          <input id="input-title-2" class="text-input" type="text" placeholder="Title line 2" />
+          <input id="input-brand" class="text-input" type="text" placeholder="Channel / Brand name" />
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="ctrl-actions">
+          <div class="mp4-box">
+            <div class="ctrl-section-label">🎬 Export for YouTube Shorts (1080×1920)</div>
+            <div class="mp4-row">
+              <select id="select-fps" class="select-input">
+                <option value="60">60 fps (YouTube HD)</option>
+                <option value="30">30 fps (2× Faster)</option>
+              </select>
+              <button id="btn-export-mp4" class="btn yt-red">⬇ Download MP4</button>
+            </div>
+            <div id="mp4-progress-wrap" class="mp4-progress-wrap hidden">
+              <div class="mp4-bar-bg">
+                <div id="mp4-bar-fill" class="mp4-bar-fill"></div>
+              </div>
+              <div id="mp4-status-text" class="mp4-status-text">Starting...</div>
+            </div>
+          </div>
+          <button id="btn-download-wav" class="btn accent">⬇ Download Math Audio (.WAV)</button>
+          <button id="btn-download-json" class="btn">⬇ Export Math Blueprint (.JSON)</button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

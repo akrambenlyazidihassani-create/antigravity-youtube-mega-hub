@@ -1,0 +1,60 @@
+# Dependencies & build artifacts
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+.vite/
+**/.vite/
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Large media, downloads, renders & export archives
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.zip
+*.tar.gz
+*.7z
+*.exe
+*.dll
+
+# App-specific generated/downloaded folders
+video-downloader/downloads/
+video-downloader/ring_escape_app/
+**/renders/
+**/output/
+**/frames/
+**/temp/
+**/tmp/
+
+# Secrets, cookies & environment variables
+.env
+.env.*
+**/.env
+**/.env.*
+*cookies*.txt
+*secret*
+*token*
+*.pem
+*.key
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*
+.vscode/
+.idea/

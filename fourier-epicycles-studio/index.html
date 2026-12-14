@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fourier Epicycles Studio — 9:16 Viral Video Generator</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --panel: #11151f;
+      --panel-border: #1e2536;
+      --text: #eef2f8;
+      --muted: #8a95a8;
+      --accent: #e9b949;
+      --accent-2: #59d8b5;
+      --danger: #e76f51;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      width: 360px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--panel-border);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 span.badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(233, 185, 73, 0.16);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      background: #0b0e16;
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--accent);
+    }
+
+    .style-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .style-btn {
+      background: #0b0e16;
+      border: 1px solid var(--panel-border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .style-btn.active {
+      border-color: var(--accent);
+      background: rgba(233, 185, 73, 0.12);
+      color: var(--text);
+    }
+
+    .dropzone {
+      border: 1.5px dashed #2b354d;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent-2);
+      color: var(--text);
+      background: rgba(89, 216, 181, 0.06);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    button.btn {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: #171d2b;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    button.btn:hover {
+      background: #1f273a;
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, #e9b949, #d4962a);
+      color: #0b0d12;
+      border: none;
+    }
+
+    button.btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    button.btn-record {
+      background: linear-gradient(135deg, #e76f51, #c84b31);
+      color: #ffffff;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+    }
+
+    button.btn-record.recording {
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    .status-box {
+      font-size: 12px;
+      color: var(--muted);
+      background: #0b0e16;
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      line-height: 1.5;
+    }
+
+    .status-box strong {
+      color: var(--text);
+    }
+
+    .image-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: #0b0e16;
+      border: 1px solid #24304a;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .image-panel.visible {
+      display: flex;
+    }
+
+    .image-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-2);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-2);
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .batch-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0b0e16;
+      border: 1px solid #24304a;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .batch-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .batch-quick {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .batch-quick button {
+      background: #141a28;
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .batch-quick button:hover {
+      background: #1f283d;
+    }
+
+    .batch-list {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #080a0f;
+      border: 1px solid #182032;
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 12px;
+    }
+
+    .batch-empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 10px 4px;
+      font-size: 11px;
+    }
+
+    .batch-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .batch-item.active {
+      background: rgba(233, 185, 73, 0.14);
+      border: 1px solid rgba(233, 185, 73, 0.35);
+    }
+
+    .batch-item.done {
+      color: var(--accent-2);
+    }
+
+    .batch-item.error {
+      color: var(--danger);
+    }
+
+    .batch-item span.name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .batch-item button.rm {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 4px;
+    }
+
+    .batch-item button.rm:hover {
+      color: var(--danger);
+    }
+
+    button.btn-batch {
+      background: linear-gradient(135deg, #2fb895, #1f8a6e);
+      color: #ffffff;
+      border: none;
+      width: 100%;
+      padding: 11px;
+      font-size: 13px;
+    }
+
+    button.btn-batch.running {
+      background: linear-gradient(135deg, #e76f51, #b83b24);
+      animation: pulse 1.2s infinite;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 12px;
+      position: relative;
+    }
+
+    .canvas-shell {
+      height: calc(100vh - 76px);
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .timeline-bar {
+      width: min(460px, 90%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: #1a2130;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.05s linear;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Fourier Epicycles <span class="badge">9:16 60fps</span></h1>
+      <p>Générateur de vidéos mathématiques virales (1080×1920)</p>
+    </div>
+
+    <div class="group">
+      <label>Style Visuel</label>
+      <div class="style-toggle">
+        <button class="style-btn active" data-style="tech" id="styleTechBtn">
+          Style 1 : France<br><small style="opacity:.7">Tech & % Error</small>
+        </button>
+        <button class="style-btn" data-style="bytenesh" id="styleByteBtn">
+          Style 2 : @bytenesh<br><small style="opacity:.7">LaTeX & Corail</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="group">
+      <label>Forme Prédéfinie (211 Pays & Portraits HD)</label>
+      <input type="text" id="presetSearch" placeholder="🔍 Rechercher (ex: Maroc, Salah, Hakimi, Messi, Einstein...)" />
+      <select id="presetSelect"></select>
+    </div>
+
+    <div class="group">
+      <label>Importer une Image (PNG/JPG) ou un SVG</label>
+      <div class="dropzone" id="dropzone">
+        Glisse une <strong>image</strong> (.png, .jpg, .webp) ou un <strong>.svg</strong> ici, ou clique pour choisir
+        <input type="file" id="fileInput" accept=".svg,image/png,image/jpeg,image/webp,image/gif,image/*" hidden />
+      </div>
+    </div>
+
+    <div class="image-panel" id="imagePanel">
+      <div class="image-panel-header">
+        <span>Réglages du contour (Image)</span>
+        <span id="thresholdVal">128</span>
+      </div>
+      <div class="slider-row">
+        <span>Seuil</span>
+        <input type="range" id="thresholdSlider" min="10" max="245" value="128" />
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="invertCheck" />
+        Inverser détection (fond sombre / clair)
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showBgImageCheck" checked />
+        Afficher l'image en transparence en fond
+      </label>
+    </div>
+
+    <div class="row">
+      <div class="group">
+        <label>Titre / Sujet</label>
+        <input type="text" id="titleInput" value="France" />
+      </div>
+      <div class="group">
+        <label>Watermark (@)</label>
+        <input type="text" id="watermarkInput" value="@yourhandle" />
+      </div>
+    </div>
+
+    <div class="group">
+      <label>Paliers N (séparés par virgules)</label>
+      <input type="text" id="stagesInput" value="1, 3, 8, 25, 100" />
+    </div>
+
+    <div class="row">
+      <div class="group">
+        <label>Durée / palier (s)</label>
+        <input type="number" id="stageSecInput" value="3.2" min="1.2" max="10" step="0.2" />
+      </div>
+      <div class="group">
+        <label>Outro (s)</label>
+        <input type="number" id="outroSecInput" value="4.5" min="2" max="10" step="0.5" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="playPauseBtn">⏸ Pause</button>
+      <button class="btn" id="restartBtn">↺ Recommencer</button>
+    </div>
+
+    <button class="btn btn-record" id="recordBtn">⏺ Enregistrer Vidéo (1080×1920)</button>
+
+    <div class="batch-panel" id="batchPanel">
+      <div class="batch-header">
+        <span>📦 Production en lot</span>
+        <span id="batchCount">0 vidéo</span>
+      </div>
+      <div class="batch-quick">
+        <button id="batchAddCurrentBtn">+ Forme actuelle</button>
+        <button id="batchAddPortraitsBtn">+ 12 Portraits HD</button>
+        <button id="batchAddTopCountriesBtn">+ Top 20 Pays</button>
+        <button id="batchAddAllCountriesBtn">+ Tous (211 Pays)</button>
+      </div>
+      <div class="batch-list" id="batchList">
+        <div class="batch-empty">Aucune vidéo dans la file. Clique sur « + Forme actuelle » ou un pack ci-dessus.</div>
+      </div>
+      <div class="row">
+        <div class="group">
+          <label>Dossier de sortie</label>
+          <input type="text" id="batchFolderInput" value="exports" />
+        </div>
+        <div class="group" style="justify-content:flex-end;">
+          <button class="btn" id="batchClearBtn" style="padding:8px;">🗑 Vider</button>
+        </div>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="batchMp4Check" checked />
+        Convertir automatiquement en .mp4 (H.264)
+      </label>
+      <button class="btn btn-batch" id="batchStartBtn">🚀 Lancer la production en lot</button>
+    </div>
+
+    <div class="status-box" id="statusBox">
+      Prêt. Résolution native : <strong>1080×1920</strong>.<br>
+      L'export crée un fichier <strong>.webm</strong> (convertissable en .mp4 avec <code>convert_to_mp4.ps1</code>).
+    </div>
+  </aside>
+
+  <main class="stage-wrap">
+    <div class="canvas-shell">
+      <canvas id="canvas" width="1080" height="1920"></canvas>
+    </div>
+    <div class="timeline-bar">
+      <span id="timeCurrent">00:00</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span id="timeTotal">00:20</span>
+    </div>
+  </main>
+
+  <script src="countries.js"></script>
+  <script src="portraits.js"></script>
+  <script src="presets.js"></script>
+  <script src="fourier.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

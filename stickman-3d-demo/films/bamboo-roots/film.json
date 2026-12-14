@@ -1,0 +1,315 @@
+{
+  "slug": "bamboo-roots",
+  "title": "Why Nothing Happened For Four Years",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "duration": 20.0,
+  "vo": "audio/bamboo_mix.wav",
+  "cast": {
+    "leo": {
+      "body": "bean",
+      "bodyH": 0.98,
+      "color": "#f28a2e",
+      "hair": "tuft-brown",
+      "nametag": "LEO"
+    },
+    "vic": {
+      "body": "capsule-tall",
+      "bodyH": 1.15,
+      "color": "#7d4fc9",
+      "hair": "side-part-black",
+      "nametag": "VIC"
+    }
+  },
+  "words": [
+    {"w": "He", "t0": 0.05, "t1": 0.22},
+    {"w": "watered", "t0": 0.22, "t1": 0.58},
+    {"w": "an", "t0": 0.58, "t1": 0.72},
+    {"w": "empty", "t0": 0.72, "t1": 1.08},
+    {"w": "patch", "t0": 1.08, "t1": 1.38},
+    {"w": "of", "t0": 1.38, "t1": 1.50},
+    {"w": "dirt", "t0": 1.50, "t1": 1.84},
+    {"w": "for", "t0": 1.84, "t1": 2.02},
+    {"w": "four", "t0": 2.02, "t1": 2.28},
+    {"w": "years.", "t0": 2.28, "t1": 2.60},
+
+    {"w": "His", "t0": 2.68, "t1": 2.86},
+    {"w": "neighbor", "t0": 2.86, "t1": 3.26},
+    {"w": "laughed:", "t0": 3.26, "t1": 3.65},
+    {"w": "\"You're", "t0": 3.65, "t1": 3.98},
+    {"w": "just", "t0": 3.98, "t1": 4.24},
+    {"w": "watering", "t0": 4.24, "t1": 4.68},
+    {"w": "mud.\"", "t0": 4.68, "t1": 5.15},
+
+    {"w": "Year", "t0": 5.25, "t1": 5.52},
+    {"w": "one:", "t0": 5.52, "t1": 5.82},
+    {"w": "nothing.", "t0": 5.82, "t1": 6.26},
+    {"w": "Year", "t0": 6.32, "t1": 6.56},
+    {"w": "three:", "t0": 6.56, "t1": 6.90},
+    {"w": "still", "t0": 6.90, "t1": 7.18},
+    {"w": "nothing.", "t0": 7.18, "t1": 7.72},
+
+    {"w": "Then", "t0": 7.82, "t1": 8.08},
+    {"w": "in", "t0": 8.08, "t1": 8.22},
+    {"w": "year", "t0": 8.22, "t1": 8.50},
+    {"w": "five,", "t0": 8.50, "t1": 8.84},
+    {"w": "it", "t0": 8.84, "t1": 8.98},
+    {"w": "shot", "t0": 8.98, "t1": 9.30},
+    {"w": "up", "t0": 9.30, "t1": 9.48},
+    {"w": "NINETY", "t0": 9.48, "t1": 9.95, "emphasis": true},
+    {"w": "feet!", "t0": 9.95, "t1": 10.42},
+
+    {"w": "You", "t0": 10.52, "t1": 10.74},
+    {"w": "see,", "t0": 10.74, "t1": 11.05},
+    {"w": "it", "t0": 11.05, "t1": 11.20},
+    {"w": "didn't", "t0": 11.20, "t1": 11.55},
+    {"w": "grow", "t0": 11.55, "t1": 11.90},
+    {"w": "overnight.", "t0": 11.90, "t1": 12.88},
+
+    {"w": "For", "t0": 13.02, "t1": 13.22},
+    {"w": "four", "t0": 13.22, "t1": 13.52},
+    {"w": "years,", "t0": 13.52, "t1": 13.90},
+    {"w": "it", "t0": 13.90, "t1": 14.04},
+    {"w": "built", "t0": 14.04, "t1": 14.35},
+    {"w": "roots", "t0": 14.35, "t1": 14.70, "emphasis": true},
+    {"w": "to", "t0": 14.70, "t1": 14.84},
+    {"w": "hold", "t0": 14.84, "t1": 15.14},
+    {"w": "the", "t0": 15.14, "t1": 15.28},
+    {"w": "sky.", "t0": 15.28, "t1": 15.58},
+
+    {"w": "When", "t0": 15.68, "t1": 15.92},
+    {"w": "your", "t0": 15.92, "t1": 16.16},
+    {"w": "work", "t0": 16.16, "t1": 16.46},
+    {"w": "feels", "t0": 16.46, "t1": 16.78},
+    {"w": "invisible,", "t0": 16.78, "t1": 17.32},
+    {"w": "don't", "t0": 17.32, "t1": 17.64},
+    {"w": "quit.", "t0": 17.64, "t1": 17.98},
+
+    {"w": "You're", "t0": 18.08, "t1": 18.40},
+    {"w": "just", "t0": 18.40, "t1": 18.68},
+    {"w": "growing", "t0": 18.68, "t1": 19.12},
+    {"w": "your", "t0": 19.12, "t1": 19.38},
+    {"w": "roots.", "t0": 19.38, "t1": 19.95, "emphasis": true}
+  ],
+  "shots": [
+    {
+      "id": "s01_hook_garden",
+      "t0": 0.0,
+      "t1": 2.6,
+      "set": "garden-plot",
+      "setOpts": {"erupt": false, "tiltedCan": true},
+      "lighting": "exterior-sunny",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pushIn",
+        "from": [0.0, 1.48, 3.65],
+        "to": [0.10, 1.42, 3.05],
+        "lookAt": [0.10, 1.25, -0.4],
+        "lens": 34
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-0.62, 0.0, -0.20],
+          "poses": [
+            {"at": 0.0, "pose": "hand-on-hip"},
+            {"at": 1.2, "pose": "point"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "happy", "brows": "raised", "mouth": "grin-teeth", "extras": ["blush"]},
+            {"at": 1.4, "eyes": "dot", "brows": "raised", "mouth": "smirk", "extras": []}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s02_skeptic_neighbor",
+      "t0": 2.6,
+      "t1": 5.2,
+      "set": "garden-plot",
+      "setOpts": {"erupt": false, "tiltedCan": false},
+      "lighting": "exterior-sunny",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "arcRight",
+        "from": [-0.35, 1.44, 3.85],
+        "to": [0.20, 1.46, 3.50],
+        "lookAt": [-0.15, 1.28, -0.4],
+        "lens": 34
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-0.82, 0.0, -0.15],
+          "poses": [{"at": 0.0, "pose": "stand"}],
+          "faces": [
+            {"at": 0.0, "eyes": "side", "brows": "worried", "mouth": "line", "extras": ["sweat-drop"]},
+            {"at": 1.4, "eyes": "dot", "brows": "angry", "mouth": "grimace", "extras": ["sweat-drop"]}
+          ]
+        },
+        {
+          "id": "vic",
+          "pos": [0.42, 0.0, -0.65],
+          "poses": [
+            {"at": 0.0, "pose": "arms-crossed"},
+            {"at": 1.0, "pose": "point"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "smug", "brows": "one-up", "mouth": "smirk", "extras": []},
+            {"at": 1.0, "eyes": "happy", "brows": "raised", "mouth": "open-shout", "extras": []}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s03_storm_grind",
+      "t0": 5.2,
+      "t1": 7.8,
+      "set": "garden-storm",
+      "setOpts": {},
+      "lighting": "night-cell-moon",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pushIn",
+        "from": [-0.25, 1.42, 3.60],
+        "to": [-0.05, 1.38, 2.95],
+        "lookAt": [-0.10, 1.28, -0.4],
+        "lens": 36,
+        "shake": 0.015
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-0.55, 0.0, -0.25],
+          "poses": [{"at": 0.0, "pose": "hand-on-hip"}],
+          "faces": [
+            {"at": 0.0, "eyes": "dot", "brows": "worried", "mouth": "line", "extras": ["sweat-drop"]},
+            {"at": 1.3, "eyes": "squint", "brows": "angry", "mouth": "grimace", "extras": []}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s04_year5_erupt",
+      "t0": 7.8,
+      "t1": 10.5,
+      "set": "garden-plot",
+      "setOpts": {"erupt": true, "eruptAt": 7.8, "tiltedCan": false},
+      "lighting": "exterior-sunny",
+      "transitionIn": "flashCut",
+      "flashColor": "#ffffff",
+      "camera": {
+        "move": "snapZoom",
+        "from": [0.05, 1.35, 3.85],
+        "to": [0.15, 2.05, 3.45],
+        "lookAt": [0.15, 1.75, -0.35],
+        "lens": 32,
+        "shake": 0.022
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-0.72, 0.0, -0.15],
+          "landAt": 0.45,
+          "poses": [
+            {"at": 0.0, "pose": "shock"},
+            {"at": 0.6, "pose": "jump-back"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "wide", "brows": "raised", "mouth": "o", "extras": ["stress-lines"]},
+            {"at": 1.2, "eyes": "wide", "brows": "raised", "mouth": "open-shout", "extras": ["blush"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s05_roots_reveal",
+      "t0": 10.5,
+      "t1": 13.0,
+      "set": "underground-roots",
+      "setOpts": {},
+      "lighting": "night-cell-moon",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "revealPullback",
+        "from": [0.0, 2.35, 3.45],
+        "to": [0.0, 1.75, 4.95],
+        "lookAt": [0.0, 1.75, 0.0],
+        "lens": 34
+      },
+      "actors": []
+    },
+    {
+      "id": "s06_deep_roots",
+      "t0": 13.0,
+      "t1": 15.6,
+      "set": "underground-roots",
+      "setOpts": {},
+      "lighting": "night-cell-moon",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pushIn",
+        "from": [-0.25, 1.45, 4.45],
+        "to": [0.15, 1.65, 3.55],
+        "lookAt": [0.0, 1.55, 0.2],
+        "lens": 38
+      },
+      "actors": []
+    },
+    {
+      "id": "s07_forest_crane",
+      "t0": 15.6,
+      "t1": 18.0,
+      "set": "bamboo-forest",
+      "setOpts": {},
+      "lighting": "golden-sunrise",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "craneUp",
+        "from": [-0.20, 1.25, 3.65],
+        "to": [0.10, 1.85, 3.35],
+        "lookAt": [-0.05, 1.55, -0.4],
+        "lens": 34
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-0.45, 0.0, -0.25],
+          "poses": [
+            {"at": 0.0, "pose": "hand-on-hip"},
+            {"at": 1.1, "pose": "point"}
+          ],
+          "faces": [
+            {"at": 0.0, "eyes": "happy", "brows": "raised", "mouth": "smirk", "extras": ["blush"]},
+            {"at": 1.1, "eyes": "happy", "brows": "raised", "mouth": "grin-teeth", "extras": ["blush"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s08_button_wide",
+      "t0": 18.0,
+      "t1": 20.0,
+      "set": "bamboo-forest",
+      "setOpts": {},
+      "lighting": "golden-sunrise",
+      "transitionIn": "cut",
+      "camera": {
+        "move": "pullOut",
+        "from": [0.0, 2.2, 4.4],
+        "to": [-0.25, 3.0, 6.8],
+        "lookAt": [0.15, 2.4, -1.0],
+        "lens": 30
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "pos": [-0.55, 0.0, -0.35],
+          "poses": [{"at": 0.0, "pose": "hand-on-hip"}],
+          "faces": [{"at": 0.0, "eyes": "happy", "brows": "raised", "mouth": "grin-teeth", "extras": ["blush"]}]
+        }
+      ]
+    }
+  ]
+}

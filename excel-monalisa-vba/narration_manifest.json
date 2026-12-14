@@ -1,0 +1,131 @@
+{
+  "voice": "en-US-AndrewMultilingualNeural",
+  "scenes": [
+    {
+      "id": "01_hook",
+      "title": "Canvas & VBA Setup",
+      "vba_sub": "SetupArtisticCanvas",
+      "audio_file": "audio/01_hook.mp3",
+      "audio_duration": 19.68,
+      "pause_after": 0.6,
+      "duration": 20.28,
+      "start_time": 0.0,
+      "end_time": 20.28,
+      "subtitles": [
+        {
+          "offset": 0.05,
+          "duration": 6.886,
+          "text": "Can you paint Leonardo da Vinci's Mona Lisa inside Microsoft Excel using nothing but VBA code?"
+        },
+        {
+          "offset": 6.936,
+          "duration": 1.042,
+          "text": "Watch this."
+        },
+        {
+          "offset": 7.978,
+          "duration": 11.667,
+          "text": "First, our macro transforms a standard spreadsheet into a dark Louvre gallery wall, configuring nearly seven thousand microscopic square cells as our digital oil canvas."
+        }
+      ]
+    },
+    {
+      "id": "02_chiaroscuro",
+      "title": "Pass 1: Chiaroscuro Underpainting",
+      "vba_sub": "DrawChiaroscuroPass",
+      "audio_file": "audio/02_chiaroscuro.mp3",
+      "audio_duration": 19.58,
+      "pause_after": 0.6,
+      "duration": 20.18,
+      "start_time": 20.28,
+      "end_time": 40.46,
+      "subtitles": [
+        {
+          "offset": 0.05,
+          "duration": 8.271,
+          "text": "Instead of printing boring rows from top to bottom, we code Leonardo's real Renaissance technique: chiaroscuro."
+        },
+        {
+          "offset": 8.321,
+          "duration": 11.213,
+          "text": "Our VBA luminance filter isolates the deepest Venetian shadows first, carving her dark veil, hair, and dramatic silhouette straight into Excel cells."
+        }
+      ]
+    },
+    {
+      "id": "03_sfumato",
+      "title": "Pass 2: Golden-Spiral Sfumato",
+      "vba_sub": "DrawSfumatoSpiralPass",
+      "audio_file": "audio/03_sfumato.mp3",
+      "audio_duration": 17.14,
+      "pause_after": 0.6,
+      "duration": 17.74,
+      "start_time": 40.46,
+      "end_time": 58.2,
+      "subtitles": [
+        {
+          "offset": 0.05,
+          "duration": 2.229,
+          "text": "Next comes the magic of sfumato."
+        },
+        {
+          "offset": 2.279,
+          "duration": 14.804,
+          "text": "Using a mathematical golden spiral centered on her eyes, VBA layers thousands of warm midtone brushstrokes outward \u2014 blending the misty Tuscan mountains, her folds of drapery, and subtle skin shading."
+        }
+      ]
+    },
+    {
+      "id": "04_highlights",
+      "title": "Pass 3: Highlights & The Iconic Smile",
+      "vba_sub": "DrawLuminanceHighlights",
+      "audio_file": "audio/04_highlights.mp3",
+      "audio_duration": 14.38,
+      "pause_after": 0.6,
+      "duration": 14.98,
+      "start_time": 58.2,
+      "end_time": 73.18,
+      "subtitles": [
+        {
+          "offset": 0.05,
+          "duration": 3.516,
+          "text": "Now for the final luminance pass: the golden highlights."
+        },
+        {
+          "offset": 3.566,
+          "duration": 10.76,
+          "text": "Cell by cell, light blooms across her forehead, her folded hands, and finally, the world's most famous enigmatic smile emerges right inside Excel."
+        }
+      ]
+    },
+    {
+      "id": "05_frame_reveal",
+      "title": "Pass 4: Baroque Gold Frame & Reveal",
+      "vba_sub": "DrawOrnateGoldFrame",
+      "audio_file": "audio/05_frame_reveal.mp3",
+      "audio_duration": 17.86,
+      "pause_after": 1.6,
+      "duration": 19.46,
+      "start_time": 73.18,
+      "end_time": 92.64,
+      "subtitles": [
+        {
+          "offset": 0.05,
+          "duration": 2.707,
+          "text": "A masterpiece deserves a museum frame."
+        },
+        {
+          "offset": 2.757,
+          "duration": 8.15,
+          "text": "Our final VBA routine constructs a four-layer beveled gold frame and an engraved Louvre plaque directly in the spreadsheet."
+        },
+        {
+          "offset": 10.907,
+          "duration": 6.912,
+          "text": "Six thousand nine hundred and twelve cells, one hundred percent real Excel, painted live with VBA."
+        }
+      ]
+    }
+  ],
+  "total_duration": 92.64
+}
